@@ -5,7 +5,7 @@
 		danger?: boolean;
 	}
 
-	let { items, onselect, square = false }: {
+	const { items, onselect, square = false }: {
 		items: MenuItem[];
 		onselect: (action: string) => void;
 		square?: boolean;
@@ -78,7 +78,7 @@
 	<button class="trigger" class:square bind:this={triggerEl} onclick={toggle} aria-label="More actions">⋯</button>
 	{#if open}
 		<div class="dropdown" bind:this={dropdownEl} use:portal style="top: {pos.top}px; right: {pos.right}px;">
-			{#each items as item, i}
+			{#each items as item, i (item.action)}
 				{#if i > 0 && item.danger && !items[i - 1]?.danger}
 					<div class="divider"></div>
 				{/if}

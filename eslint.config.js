@@ -65,15 +65,12 @@ export default [
 			'no-useless-assignment': 'error',
 			'svelte/no-useless-mustaches': ['error', { ignoreStringEscape: true }],
 
-			// Style/best-practice rules that flag real-but-stylistic issues
-			// across the existing codebase. Soft-landed as warn so `validate`
-			// stays green; HARNESS.md documents the path to promote them.
-			'svelte/require-each-key': 'warn',
-			'svelte/no-navigation-without-resolve': 'warn',
-			'svelte/prefer-svelte-reactivity': 'warn',
-			'svelte/no-at-html-tags': 'warn',
+			'svelte/require-each-key': 'error',
+			'svelte/no-navigation-without-resolve': 'error',
+			'svelte/prefer-svelte-reactivity': 'error',
+			'svelte/no-at-html-tags': 'error',
 			'no-useless-escape': 'warn',
-			'prefer-const': 'warn'
+			'prefer-const': 'error'
 		}
 	},
 
@@ -82,6 +79,10 @@ export default [
 		languageOptions: {
 			parser: svelteParser,
 			parserOptions: { parser: tseslint.parser, extraFileExtensions: ['.svelte'] }
+		},
+		rules: {
+			// One $props() destructuring can contain both bindable and readonly props.
+			'prefer-const': ['error', { destructuring: 'all' }]
 		}
 	},
 

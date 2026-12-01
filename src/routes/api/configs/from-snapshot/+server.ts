@@ -144,7 +144,7 @@ export const POST: RequestHandler = async ({ platform, cookies, request }) => {
 		return json({ error: 'Maximum 20 configs per user' }, { status: 400 });
 	}
 
-	let slug = slugify(name);
+	const slug = slugify(name);
 	if (!slug) return json({ error: 'Invalid name' }, { status: 400 });
 
 	let finalSlug = slug;

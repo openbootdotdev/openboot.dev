@@ -15,7 +15,7 @@
 		install_count?: number;
 	}
 
-	let { config, username, onaction }: {
+	const { config, username, onaction }: {
 		config: Config;
 		username: string;
 		onaction: (action: string, slug: string) => void;

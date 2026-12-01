@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { SvelteMap } from 'svelte/reactivity';
 	import { auth } from '$lib/stores/auth';
 	import PackageManager from './PackageManager.svelte';
 	import MacOSPreferencesEditor from './MacOSPreferencesEditor.svelte';
@@ -29,7 +31,7 @@
 		snapshot?: ConfigSnapshot | null;
 	}
 
-	let { slug, skipAuth = false }: { slug?: string; skipAuth?: boolean } = $props();
+	const { slug, skipAuth = false }: { slug?: string; skipAuth?: boolean } = $props();
 	const isNew = $derived(!slug);
 
 	let loading = $state(true);
@@ -52,8 +54,8 @@
 		dotfiles_repo: ''
 	});
 
-	let selectedPackages = $state(new Map<string, string>());
-	let packageDescs = $state(new Map<string, string>());
+	let selectedPackages = $state.raw(new SvelteMap<string, string>());
+	let packageDescs = $state.raw(new SvelteMap<string, string>());
 
 	function pkgKey(name: string, type: string): string {
 		return `${type}:${name}`;
@@ -98,7 +100,7 @@
 	function initPackagesForPreset(preset: string) {
 		const p = PRESET_PACKAGES[preset];
 		if (!p) return;
-		const newMap = new Map<string, string>();
+		const newMap = new SvelteMap<string, string>();
 		for (const pkg of p.cli) newMap.set(pkgKey(pkg, 'formula'), 'formula');
 		for (const pkg of p.cask) newMap.set(pkgKey(pkg, 'cask'), 'cask');
 		if (p.npm) for (const pkg of p.npm) newMap.set(pkgKey(pkg, 'npm'), 'npm');
@@ -108,8 +110,8 @@
 	function handlePresetChange(preset: string) {
 		formData.base_preset = preset;
 		if (preset === 'scratch') {
-			selectedPackages = new Map();
-			packageDescs = new Map();
+			selectedPackages = new SvelteMap();
+			packageDescs = new SvelteMap();
 		} else {
 			initPackagesForPreset(preset);
 		}
@@ -117,17 +119,13 @@
 
 	function togglePackage(name: string, type: string, desc: string = '') {
 		const key = pkgKey(name, type);
-		const newMap = new Map(selectedPackages);
-		const newDescs = new Map(packageDescs);
-		if (newMap.has(key)) {
-			newMap.delete(key);
-			newDescs.delete(key);
+		if (selectedPackages.has(key)) {
+			selectedPackages.delete(key);
+			packageDescs.delete(key);
 		} else {
-			newMap.set(key, type);
-			if (desc) newDescs.set(key, desc);
+			selectedPackages.set(key, type);
+			if (desc) packageDescs.set(key, desc);
 		}
-		selectedPackages = newMap;
-		packageDescs = newDescs;
 	}
 
 	function normalizePrefValue(type: string, value: string): string {
@@ -154,7 +152,7 @@
 		if (!skipAuth) {
 			await auth.check();
 			if (!$auth.user && !$auth.loading) {
-				goto('/login?return_to=/dashboard');
+				goto(resolve('/login?return_to=/dashboard'));
 				return;
 			}
 		}
@@ -175,8 +173,8 @@
 						dotfiles_repo: data.dotfiles_repo || ''
 					};
 					if (data.packages?.length) {
-						const map = new Map<string, string>();
-						const descs = new Map<string, string>();
+						const map = new SvelteMap<string, string>();
+						const descs = new SvelteMap<string, string>();
 						for (const pkg of normalizePackages(data.packages, data.snapshot?.packages)) {
 							const t = pkg.type || 'formula';
 							const k = pkgKey(pkg.name, t);
@@ -214,8 +212,8 @@
 				macosPrefs = Array.isArray(config.snapshot?.macos_prefs) ? mapPrefs(config.snapshot.macos_prefs) : [];
 				const savedPkgs = config.packages || [];
 				if (Array.isArray(config.packages)) {
-					const newMap = new Map<string, string>();
-					const newDescs = new Map<string, string>();
+					const newMap = new SvelteMap<string, string>();
+					const newDescs = new SvelteMap<string, string>();
 					for (const pkg of normalizePackages(savedPkgs, config.snapshot?.packages)) {
 						const t = pkg.type || 'formula';
 						const k = pkgKey(pkg.name, t);
@@ -267,8 +265,8 @@
 			custom_script: parsed.custom_script || '',
 			dotfiles_repo: parsed.dotfiles_repo || ''
 		};
-		const newMap = new Map<string, string>();
-		const newDescs = new Map<string, string>();
+		const newMap = new SvelteMap<string, string>();
+		const newDescs = new SvelteMap<string, string>();
 		for (const pkg of normalizePackages(parsed.packages || [], parsed.snapshot?.packages, false)) {
 			const t = pkg.type || 'formula';
 			const k = pkgKey(pkg.name, t);
@@ -348,7 +346,7 @@
 				error = result.error || 'Failed to save';
 				return;
 			}
-			goto('/dashboard');
+			goto(resolve('/dashboard'));
 		} catch (e) {
 			error = 'Failed to save: ' + (e as Error).message;
 		} finally {
@@ -367,7 +365,7 @@
 	<div class="editor">
 		<!-- save bar -->
 		<div class="savebar">
-			<button class="back" onclick={() => goto('/dashboard')}>
+			<button class="back" onclick={() => goto(resolve('/dashboard'))}>
 				<svg
 					width="15"
 					height="15"

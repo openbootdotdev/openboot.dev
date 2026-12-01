@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/stores';
 	import { auth } from '$lib/stores/auth';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import GitHubStarBadge from '$lib/components/GitHubStarBadge.svelte';
 	import type { Snippet } from 'svelte';
 
-	let { children }: { children?: Snippet } = $props();
+	const { children }: { children?: Snippet } = $props();
 
 	const currentPath = $derived($page.url.pathname);
 </script>
@@ -13,10 +14,10 @@
 <header class="site-header">
 	<div class="header-container">
 		<div class="header-left">
-			<a href="/" class="header-logo"><span class="prompt">$</span> openboot</a>
+			<a href={resolve('/')} class="header-logo"><span class="prompt">$</span> openboot</a>
 			<nav class="header-nav">
-				<a href="/explore" class:active={currentPath === '/explore' || currentPath.startsWith('/explore')}>Explore</a>
-				<a href="/docs" class:active={currentPath === '/docs' || currentPath.startsWith('/docs')}>Docs</a>
+				<a href={resolve('/explore')} class:active={currentPath === '/explore' || currentPath.startsWith('/explore')}>Explore</a>
+				<a href={resolve('/docs')} class:active={currentPath === '/docs' || currentPath.startsWith('/docs')}>Docs</a>
 			</nav>
 		</div>
 		<div class="header-right">
@@ -25,12 +26,12 @@
 			{#if !$auth.loading}
 				{#if $auth.user}
 					<span class="header-auth">
-						<a href="/dashboard" class="header-dashboard-link">Dashboard</a>
+						<a href={resolve('/dashboard')} class="header-dashboard-link">Dashboard</a>
 						<span class="header-separator">/</span>
 						<form method="POST" action="/api/auth/logout" style="display:inline"><button type="submit" class="header-logout-link">Logout</button></form>
 					</span>
 				{:else}
-					<a href="/login" class="header-login-link">Sign in</a>
+					<a href={resolve('/login')} class="header-login-link">Sign in</a>
 				{/if}
 			{/if}
 			<ThemeToggle />

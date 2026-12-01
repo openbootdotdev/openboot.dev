@@ -1,19 +1,21 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
 	import type { Snippet } from 'svelte';
 
 	interface Props {
 		variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
-		href?: string;
+		href?: Pathname;
 		type?: 'button' | 'submit';
 		onclick?: () => void;
 		children: Snippet;
 	}
 
-	let { variant = 'secondary', href, type = 'button', onclick, children }: Props = $props();
+	const { variant = 'secondary', href, type = 'button', onclick, children }: Props = $props();
 </script>
 
 {#if href}
-	<a {href} class="btn btn-{variant}">
+	<a href={resolve(href)} class="btn btn-{variant}">
 		{@render children()}
 	</a>
 {:else}

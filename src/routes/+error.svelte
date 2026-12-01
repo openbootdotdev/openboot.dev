@@ -30,7 +30,7 @@
 		</p>
 		<div class="error-actions">
 			<Button href="/" variant="primary">Go Home</Button>
-			<Button href="javascript:history.back()" variant="secondary">Go Back</Button>
+			<Button onclick={() => history.back()} variant="secondary">Go Back</Button>
 		</div>
 	</div>
 </div>

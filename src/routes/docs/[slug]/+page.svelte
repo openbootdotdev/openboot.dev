@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { Component as SvelteComponent } from 'svelte';
 	import type { DocMeta, DocGroup } from '../docs-data';
 
@@ -10,16 +11,16 @@
 		slug: string;
 	}
 
-	let { data }: { data: PageData } = $props();
+	const { data }: { data: PageData } = $props();
 
-	let allDocs = $derived(data.allDocs ?? []);
-	let slug = $derived(data.slug);
-	let meta = $derived(data.meta);
-	let Component = $derived(data.component);
+	const allDocs = $derived(data.allDocs ?? []);
+	const slug = $derived(data.slug);
+	const meta = $derived(data.meta);
+	const Component = $derived(data.component);
 
-	let currentIndex = $derived(allDocs.findIndex((d) => d.slug === slug));
-	let prev = $derived(currentIndex > 0 ? allDocs[currentIndex - 1] : null);
-	let next = $derived(currentIndex < allDocs.length - 1 ? allDocs[currentIndex + 1] : null);
+	const currentIndex = $derived(allDocs.findIndex((d) => d.slug === slug));
+	const prev = $derived(currentIndex > 0 ? allDocs[currentIndex - 1] : null);
+	const next = $derived(currentIndex < allDocs.length - 1 ? allDocs[currentIndex + 1] : null);
 </script>
 
 <svelte:head>
@@ -64,7 +65,7 @@
 
 <nav class="docs-nav-footer">
 	{#if prev}
-		<a class="nav-btn nav-prev" href="/docs/{prev.slug}">
+		<a class="nav-btn nav-prev" href={resolve('/docs/[slug]', { slug: prev.slug })}>
 			<span class="nav-label">← Previous</span>
 			<span class="nav-title">{prev.title}</span>
 		</a>
@@ -72,7 +73,7 @@
 		<span class="nav-spacer"></span>
 	{/if}
 	{#if next}
-		<a class="nav-btn nav-next" href="/docs/{next.slug}">
+		<a class="nav-btn nav-next" href={resolve('/docs/[slug]', { slug: next.slug })}>
 			<span class="nav-label">Next →</span>
 			<span class="nav-title">{next.title}</span>
 		</a>

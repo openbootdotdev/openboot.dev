@@ -5,7 +5,7 @@
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
 	import '$lib/styles/variables.css';
 
-	let { children } = $props();
+	const { children } = $props();
 
 	onMount(() => {
 		theme.init();

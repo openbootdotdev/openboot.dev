@@ -2,7 +2,7 @@
 	import type { PageData } from './$types';
 	import ConfigDetail from '$lib/components/ConfigDetail.svelte';
 
-	let { data }: { data: PageData } = $props();
+	const { data }: { data: PageData } = $props();
 </script>
 
 <svelte:head>
