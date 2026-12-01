@@ -118,8 +118,8 @@ export const POST: RequestHandler = async ({ platform, cookies, request }) => {
 
 		const updated = await getConfig(env.DB, user.id, config_slug);
 
-		let parsedSnapshot = null;
-		let parsedPackages: unknown[] = [];
+		let parsedSnapshot: unknown;
+		let parsedPackages: unknown[];
 		try {
 			parsedSnapshot = JSON.parse((updated as { snapshot: string }).snapshot);
 		} catch {
@@ -183,8 +183,8 @@ export const POST: RequestHandler = async ({ platform, cookies, request }) => {
 
 	const created = await getConfigById(env.DB, id);
 
-	let createdSnapshot = null;
-	let createdPackages: unknown[] = [];
+	let createdSnapshot: unknown;
+	let createdPackages: unknown[];
 	try {
 		createdSnapshot = JSON.parse((created as { snapshot: string }).snapshot);
 	} catch {

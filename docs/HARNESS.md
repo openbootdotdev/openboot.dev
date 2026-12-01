@@ -63,7 +63,7 @@ When you observe a recurring issue, decide where to encode the fix:
 
 | Observation | Encode it as |
 |---|---|
-| "Agent keeps using `as any` in production code." | Promote `@typescript-eslint/no-explicit-any` from `warn` to `error` in the relevant `files:` override. The rule is already wired; only the severity changes. |
+| "Agent keeps using `as any` in production code." | Already enforced by `eslint` `@typescript-eslint/no-explicit-any` (`error` in production code; relaxed in tests). |
 | "Agent reads/writes D1 from a non-server file." | Already enforced by `src/archtest/db-access.test.ts`. Update the test if the allowed-paths list legitimately changes. |
 | "Agent reaches for `process.env` on Cloudflare." | Already enforced by `eslint` `no-restricted-globals` + `src/archtest/env.test.ts`. |
 | "Agent introduces a new lint failure that ESLint should have caught." | Enable the relevant rule in `eslint.config.js`. |
@@ -85,8 +85,6 @@ ideally one rule per PR so the diff is reviewable:
 
 | Rule | Why warn today | Promote when |
 |---|---|---|
-| `@typescript-eslint/no-explicit-any` | ~30 occurrences in Svelte components and routes | Components are typed properly (most are `(p: any) =>` in `.map()`s with a known shape) |
-| `@typescript-eslint/no-unused-vars` | ~20 leftover imports | One sweep with manual review |
 | `svelte/require-each-key` | ~10 unkeyed `{#each}` blocks | Each route owns its fix |
 | `svelte/no-navigation-without-resolve` | ~10 `<a href>` / `goto()` without `resolve()` | Svelte 5 routing migration |
 | `svelte/prefer-svelte-reactivity` | `new Set()` instead of `SvelteSet` in 2 files | Replace inline |

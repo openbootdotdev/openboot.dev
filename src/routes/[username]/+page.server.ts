@@ -2,6 +2,8 @@ import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { getCurrentUser } from '$lib/server/auth';
 import { getUserWithAvatar, getConfig, getUserProfile, getUserPublicConfigs } from '$lib/server/db';
+import type { PackageInput } from '$lib/packages';
+import type { ConfigSnapshot } from '$lib/types';
 
 export const load: PageServerLoad = async ({ params, platform, locals, request, cookies }) => {
 	const { username } = params;
@@ -27,8 +29,8 @@ export const load: PageServerLoad = async ({ params, platform, locals, request, 
 			}
 		}
 
-		let parsedSnapshot: unknown = null;
-		let parsedPackages: unknown[] = [];
+		let parsedSnapshot: ConfigSnapshot | null;
+		let parsedPackages: PackageInput[];
 		try {
 			parsedSnapshot = config.snapshot ? JSON.parse(config.snapshot) : null;
 			parsedPackages = config.packages ? JSON.parse(config.packages) : [];
@@ -39,8 +41,10 @@ export const load: PageServerLoad = async ({ params, platform, locals, request, 
 
 		const parsedConfig = { ...config, snapshot: parsedSnapshot, packages: parsedPackages };
 
-		const pkgs: {name: string; type: string; desc?: string}[] = Array.isArray(parsedPackages)
-			? parsedPackages.map((p: unknown) => typeof p === 'string' ? {name: p, type: 'formula'} : p as {name: string; type: string; desc?: string})
+		const pkgs: { name: string; type: string; desc?: string }[] = Array.isArray(parsedPackages)
+			? parsedPackages.map((p) =>
+					typeof p === 'string' ? { name: p, type: 'formula' } : { name: p.name, type: p.type || 'formula', desc: p.desc }
+				)
 			: [];
 
 		const packageDescriptions: Record<string, string> = {};
@@ -64,7 +68,7 @@ export const load: PageServerLoad = async ({ params, platform, locals, request, 
 	const rawConfigs = await getUserPublicConfigs(env.DB, profileUser.id, 'public');
 
 	const configs = rawConfigs.map((config) => {
-		let packages: unknown[] = [];
+		let packages: PackageInput[];
 		try {
 			packages = JSON.parse(config.packages);
 		} catch {

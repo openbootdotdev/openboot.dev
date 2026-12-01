@@ -1,6 +1,7 @@
 import type { RequestHandler } from './$types';
 import { Resvg } from '@cf-wasm/resvg';
 import { getUserWithAvatar, getConfigOGData } from '$lib/server/db';
+import type { PackageInput } from '$lib/packages';
 
 let fontCacheRegular: Uint8Array | null = null;
 let fontCacheBold: Uint8Array | null = null;
@@ -149,8 +150,10 @@ export const GET: RequestHandler = async ({ params, platform }) => {
 
 	const rawPkgs: { name: string; type: string }[] = (() => {
 		try {
-			const parsed = JSON.parse(config.packages || '[]');
-			return parsed.map((p: any) => (typeof p === 'string' ? { name: p, type: 'formula' } : p));
+			const parsed: PackageInput[] = JSON.parse(config.packages || '[]');
+			return parsed.map((p) =>
+				typeof p === 'string' ? { name: p, type: 'formula' } : { name: p.name, type: p.type || 'formula' }
+			);
 		} catch {
 			return [];
 		}

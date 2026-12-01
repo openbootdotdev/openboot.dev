@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import PackageFingerprint from '$lib/components/PackageFingerprint.svelte';
 	import { countPackageTypes } from '$lib/fingerprint';
+	import type { PackageInput } from '$lib/packages';
 
 	interface Config {
 		id: string;
@@ -14,7 +15,7 @@
 		created_at: string;
 		username: string;
 		avatar_url: string;
-		packages?: any[];
+		packages?: PackageInput[] | string;
 		featured?: number;
 	}
 
@@ -43,7 +44,7 @@
 				}
 				total = data.total;
 			}
-		} catch (e) {
+		} catch {
 			configs = [];
 		} finally {
 			loading = false;
@@ -60,7 +61,7 @@
 		loadConfigs(false);
 	}
 
-	function getPackages(config: Config): any[] {
+	function getPackages(config: Config): PackageInput[] {
 		if (!config.packages) return [];
 		if (typeof config.packages === 'string') {
 			try {
@@ -75,11 +76,11 @@
 
 	function getPackageBreakdown(config: Config): { cli: number; apps: number } {
 		const packages = getPackages(config);
-		const cli = packages.filter((p: any) => {
+		const cli = packages.filter((p) => {
 			const type = typeof p === 'string' ? 'formula' : p.type;
 			return type !== 'cask' && type !== 'npm';
 		}).length;
-		const apps = packages.filter((p: any) => {
+		const apps = packages.filter((p) => {
 			const type = typeof p === 'string' ? 'formula' : p.type;
 			return type === 'cask';
 		}).length;
@@ -143,7 +144,7 @@
 
 		{#if loading && configs.length === 0}
 			<div class="configs-grid">
-				{#each Array(6) as _, i}
+				{#each Array(6) as _}
 					<div class="skeleton-card">
 						<div class="skeleton-header">
 							<div class="skeleton-avatar"></div>
@@ -608,6 +609,7 @@
 		min-height: 2.6em;
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}

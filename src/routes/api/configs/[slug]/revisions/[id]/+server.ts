@@ -22,7 +22,7 @@ export const GET: RequestHandler = async ({ platform, cookies, params, request }
 	const revision = await getRevision(env.DB, params.id, config.id);
 	if (!revision) return json({ error: 'Revision not found' }, { status: 404 });
 
-	let packages: unknown[] = [];
+	let packages: unknown[];
 	try {
 		packages = JSON.parse((revision as { packages: string }).packages);
 	} catch {

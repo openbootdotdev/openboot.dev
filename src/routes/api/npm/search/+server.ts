@@ -2,12 +2,6 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { checkRateLimit, getRateLimitKey, RATE_LIMITS } from '$lib/server/rate-limit';
 
-interface NpmPackage {
-	name: string;
-	description: string;
-	version: string;
-}
-
 interface NpmSearchResult {
 	name: string;
 	desc: string;

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import type { PackageInput } from '$lib/packages';
 	import ContextMenu from './ContextMenu.svelte';
 	import PackageFingerprint from './PackageFingerprint.svelte';
 
@@ -11,7 +12,7 @@
 		base_preset: string;
 		visibility: string;
 		alias: string | null;
-		packages?: any[];
+		packages?: PackageInput[];
 		updated_at?: string;
 		install_count?: number;
 	}
@@ -24,15 +25,15 @@
 
 	const packages = $derived(
 		Array.isArray(config.packages)
-			? config.packages.map((p: any) =>
+			? config.packages.map((p) =>
 					typeof p === 'string' ? { name: p, type: 'formula' } : p
 				)
 			: []
 	);
 
-	const cli = $derived(packages.filter((p: any) => p.type !== 'cask' && p.type !== 'npm').length);
-	const apps = $derived(packages.filter((p: any) => p.type === 'cask').length);
-	const npm = $derived(packages.filter((p: any) => p.type === 'npm').length);
+	const cli = $derived(packages.filter((p) => p.type !== 'cask' && p.type !== 'npm').length);
+	const apps = $derived(packages.filter((p) => p.type === 'cask').length);
+	const npm = $derived(packages.filter((p) => p.type === 'npm').length);
 
 	const installUrl = $derived(
 		config.alias ? `openboot.dev/${config.alias}` : `openboot.dev/${username}/${config.slug}`

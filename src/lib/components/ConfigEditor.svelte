@@ -5,17 +5,39 @@
 	import PackageManager from './PackageManager.svelte';
 	import MacOSPreferencesEditor from './MacOSPreferencesEditor.svelte';
 	import { PRESET_PACKAGES } from '$lib/presets';
-	import { normalizePackages, resolvePackages, syncSnapshotTaps } from '$lib/packages';
+	import { normalizePackages, resolvePackages, syncSnapshotTaps, type PackageInput } from '$lib/packages';
+	import type { ConfigSnapshot } from '$lib/types';
+
+	interface RawMacOSPref {
+		domain?: string;
+		key?: string;
+		type?: string;
+		value?: unknown;
+		desc?: string;
+		host?: unknown;
+	}
+
+	interface EditableConfig {
+		name?: string;
+		description?: string;
+		base_preset?: string;
+		visibility?: string;
+		alias?: string | null;
+		custom_script?: string;
+		dotfiles_repo?: string;
+		packages?: PackageInput[];
+		snapshot?: ConfigSnapshot | null;
+	}
 
 	let { slug, skipAuth = false }: { slug?: string; skipAuth?: boolean } = $props();
-	const isNew = !slug;
+	const isNew = $derived(!slug);
 
 	let loading = $state(true);
 	let saving = $state(false);
 	let error = $state('');
-	let editingConfig = $state<any>(null);
+	let editingConfig = $state<EditableConfig | null>(null);
 	let initialSnapshot = $state('');
-	let initialPayload: any = null;
+	let initialPayload: EditableConfig | null = null;
 	let rawMode = $state(false);
 	let rawJson = $state('');
 	let scriptTextarea = $state<HTMLTextAreaElement | null>(null);
@@ -113,8 +135,8 @@
 		return value;
 	}
 
-	function mapPrefs(raw: any[]): MacOSPref[] {
-		return raw.map((p: any) => {
+	function mapPrefs(raw: readonly RawMacOSPref[]): MacOSPref[] {
+		return raw.map((p) => {
 			const type = p.type || '';
 			const out: MacOSPref = {
 				domain: p.domain || '',
@@ -235,7 +257,7 @@
 		};
 	}
 
-	function applyParsed(parsed: any) {
+	function applyParsed(parsed: EditableConfig) {
 		formData = {
 			name: parsed.name || '',
 			description: parsed.description || '',
@@ -285,15 +307,15 @@
 	}
 
 	async function save() {
-		let payload: any;
+		let payload: EditableConfig;
 		if (rawMode) {
 			try {
-				payload = JSON.parse(rawJson);
+				payload = JSON.parse(rawJson) as EditableConfig;
 			} catch {
 				error = 'Invalid JSON';
 				return;
 			}
-			if (!payload.name) {
+			if (!payload?.name) {
 				error = 'Name is required';
 				return;
 			}

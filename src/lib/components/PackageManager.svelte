@@ -83,14 +83,16 @@
 		searchLoading = true;
 		try {
 			const [brewRes, npmRes] = await Promise.allSettled([
-				fetch(`/api/homebrew/search?q=${encodeURIComponent(query)}`).then((r) => r.json()),
-				fetch(`/api/npm/search?q=${encodeURIComponent(query)}`).then((r) => r.json())
+				fetch(`/api/homebrew/search?q=${encodeURIComponent(query)}`).then(
+					(r) => r.json() as Promise<{ results?: SearchResult[] }>
+				),
+				fetch(`/api/npm/search?q=${encodeURIComponent(query)}`).then(
+					(r) => r.json() as Promise<{ results?: Omit<SearchResult, 'type'>[] }>
+				)
 			]);
 			const brew: SearchResult[] = brewRes.status === 'fulfilled' ? brewRes.value.results || [] : [];
 			const npm: SearchResult[] =
-				npmRes.status === 'fulfilled'
-					? (npmRes.value.results || []).map((r: any) => ({ ...r, type: 'npm' as const }))
-					: [];
+				npmRes.status === 'fulfilled' ? (npmRes.value.results || []).map((r) => ({ ...r, type: 'npm' as const })) : [];
 			searchResults = [...brew, ...npm];
 			if (isTapPackage(query) && !searchResults.some((r) => r.name === query)) {
 				searchResults.unshift(
