@@ -19,7 +19,7 @@ const config = {
 			rehypePlugins: [rehypeSlug],
 			highlight: {
 				highlighter: async (code, lang = 'text') => {
-					let html = '';
+					let html;
 					try {
 						html = highlighter.codeToHtml(code, {
 							lang,

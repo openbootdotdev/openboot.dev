@@ -26,7 +26,7 @@ export const POST: RequestHandler = async ({ platform, cookies, params, request 
 	const result = await restoreConfigToRevision(env.DB, config.id, params.id);
 	if (!result) return json({ error: 'Revision not found' }, { status: 404 });
 
-	let packages: unknown[] = [];
+	let packages: unknown[];
 	try {
 		packages = JSON.parse((revision as { packages: string }).packages);
 	} catch {

@@ -86,7 +86,6 @@ ideally one rule per PR so the diff is reviewable:
 | Rule | Why warn today | Promote when |
 |---|---|---|
 | `@typescript-eslint/no-explicit-any` | ~30 occurrences in Svelte components and routes | Components are typed properly (most are `(p: any) =>` in `.map()`s with a known shape) |
-| `@typescript-eslint/no-unused-vars` | ~20 leftover imports | One sweep with manual review |
 | `svelte/require-each-key` | ~10 unkeyed `{#each}` blocks | Each route owns its fix |
 | `svelte/no-navigation-without-resolve` | ~10 `<a href>` / `goto()` without `resolve()` | Svelte 5 routing migration |
 | `svelte/prefer-svelte-reactivity` | `new Set()` instead of `SvelteSet` in 2 files | Replace inline |

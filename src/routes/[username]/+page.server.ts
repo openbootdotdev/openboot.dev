@@ -27,8 +27,8 @@ export const load: PageServerLoad = async ({ params, platform, locals, request, 
 			}
 		}
 
-		let parsedSnapshot: unknown = null;
-		let parsedPackages: unknown[] = [];
+		let parsedSnapshot: unknown;
+		let parsedPackages: unknown[];
 		try {
 			parsedSnapshot = config.snapshot ? JSON.parse(config.snapshot) : null;
 			parsedPackages = config.packages ? JSON.parse(config.packages) : [];
@@ -64,7 +64,7 @@ export const load: PageServerLoad = async ({ params, platform, locals, request, 
 	const rawConfigs = await getUserPublicConfigs(env.DB, profileUser.id, 'public');
 
 	const configs = rawConfigs.map((config) => {
-		let packages: unknown[] = [];
+		let packages: unknown[];
 		try {
 			packages = JSON.parse(config.packages);
 		} catch {

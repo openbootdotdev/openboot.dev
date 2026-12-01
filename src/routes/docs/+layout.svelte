@@ -2,8 +2,6 @@
 	import { page } from '$app/stores';
 	import { afterNavigate, onNavigate, goto } from '$app/navigation';
 	import { onMount, tick } from 'svelte';
-	import Button from '$lib/components/Button.svelte';
-	import { auth } from '$lib/stores/auth';
 
 	let { data, children } = $props();
 
@@ -1039,7 +1037,6 @@
 		.prose :global(pre code) { font-size: 0.78rem; }
 
 		.search-trigger-text { display: none; }
-		.search-trigger kbd { display: none; }
 
 		.mobile-toc-btn {
 			right: auto;

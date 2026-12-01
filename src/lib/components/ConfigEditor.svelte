@@ -8,7 +8,7 @@
 	import { normalizePackages, resolvePackages, syncSnapshotTaps } from '$lib/packages';
 
 	let { slug, skipAuth = false }: { slug?: string; skipAuth?: boolean } = $props();
-	const isNew = !slug;
+	const isNew = $derived(!slug);
 
 	let loading = $state(true);
 	let saving = $state(false);

@@ -43,7 +43,7 @@
 				}
 				total = data.total;
 			}
-		} catch (e) {
+		} catch {
 			configs = [];
 		} finally {
 			loading = false;
@@ -143,7 +143,7 @@
 
 		{#if loading && configs.length === 0}
 			<div class="configs-grid">
-				{#each Array(6) as _, i}
+				{#each Array(6) as _}
 					<div class="skeleton-card">
 						<div class="skeleton-header">
 							<div class="skeleton-avatar"></div>
@@ -608,6 +608,7 @@
 		min-height: 2.6em;
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}

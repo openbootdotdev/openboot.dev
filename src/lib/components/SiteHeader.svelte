@@ -22,16 +22,16 @@
 		<div class="header-right">
 			{#if children}{@render children()}{/if}
 			<GitHubStarBadge />
-			{#if $auth.loading}
-
-			{:else if $auth.user}
-				<span class="header-auth">
-					<a href="/dashboard" class="header-dashboard-link">Dashboard</a>
-					<span class="header-separator">/</span>
-					<form method="POST" action="/api/auth/logout" style="display:inline"><button type="submit" class="header-logout-link">Logout</button></form>
-				</span>
-			{:else}
-				<a href="/login" class="header-login-link">Sign in</a>
+			{#if !$auth.loading}
+				{#if $auth.user}
+					<span class="header-auth">
+						<a href="/dashboard" class="header-dashboard-link">Dashboard</a>
+						<span class="header-separator">/</span>
+						<form method="POST" action="/api/auth/logout" style="display:inline"><button type="submit" class="header-logout-link">Logout</button></form>
+					</span>
+				{:else}
+					<a href="/login" class="header-login-link">Sign in</a>
+				{/if}
 			{/if}
 			<ThemeToggle />
 		</div>

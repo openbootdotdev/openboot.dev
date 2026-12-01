@@ -35,12 +35,11 @@ export default [
 			'@typescript-eslint/no-explicit-any': 'warn',
 			'@typescript-eslint/ban-ts-comment': 'error',
 
-			// Stop merge of forgotten _-debugging without blocking intentional
-			// throwaway names. Soft-landed (warn) so existing call sites
-			// don't block; `npm run lint`, Git hooks, and CI still surface them.
+			// Stop merge of forgotten variables/imports without blocking
+			// intentional `_`-prefixed throwaway names.
 			'no-unused-vars': 'off',
 			'@typescript-eslint/no-unused-vars': [
-				'warn',
+				'error',
 				{
 					argsIgnorePattern: '^_',
 					varsIgnorePattern: '^_',
@@ -63,16 +62,19 @@ export default [
 			'no-eval': 'error',
 			'no-implied-eval': 'error',
 
+			// Flag dead assignments and redundant string mustaches (while allowing
+			// string escapes such as `\n` in multiline textarea placeholders).
+			'no-useless-assignment': 'error',
+			'svelte/no-useless-mustaches': ['error', { ignoreStringEscape: true }],
+
 			// Style/best-practice rules that flag real-but-stylistic issues
 			// across the existing codebase. Soft-landed as warn so `validate`
 			// stays green; HARNESS.md documents the path to promote them.
 			'svelte/require-each-key': 'warn',
 			'svelte/no-navigation-without-resolve': 'warn',
 			'svelte/prefer-svelte-reactivity': 'warn',
-			'svelte/no-useless-mustaches': 'warn',
 			'svelte/no-at-html-tags': 'warn',
 			'no-useless-escape': 'warn',
-			'no-useless-assignment': 'warn',
 			'prefer-const': 'warn'
 		}
 	},
