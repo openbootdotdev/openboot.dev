@@ -92,9 +92,7 @@
 			]);
 			const brew: SearchResult[] = brewRes.status === 'fulfilled' ? brewRes.value.results || [] : [];
 			const npm: SearchResult[] =
-				npmRes.status === 'fulfilled'
-					? (npmRes.value.results || []).map((r) => ({ ...r, type: 'npm' as const }))
-					: [];
+				npmRes.status === 'fulfilled' ? (npmRes.value.results || []).map((r) => ({ ...r, type: 'npm' as const })) : [];
 			searchResults = [...brew, ...npm];
 			if (isTapPackage(query) && !searchResults.some((r) => r.name === query)) {
 				searchResults.unshift(

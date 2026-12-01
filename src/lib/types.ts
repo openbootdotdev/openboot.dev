@@ -7,17 +7,19 @@ export interface SnapshotMacOSPref {
 	type?: string;
 	desc?: string;
 	host?: string;
+	unset?: boolean;
 }
 
 export interface ConfigSnapshot {
 	packages?: SnapshotPackages;
-	macos_prefs?: SnapshotMacOSPref[];
+	macos_prefs?: SnapshotMacOSPref[] | null;
 	shell?: {
 		default?: string;
 		oh_my_zsh?: boolean;
 		theme?: string;
+		plugins?: string[];
 	};
 	git?: Record<string, string>;
-	dev_tools?: Array<string | { name?: string }>;
+	dev_tools?: Array<string | { name?: string; version?: string }> | null;
 	[key: string]: unknown;
 }
