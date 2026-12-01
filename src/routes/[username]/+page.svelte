@@ -3,6 +3,7 @@
 	import ConfigDetail from '$lib/components/ConfigDetail.svelte';
 	import PackageFingerprint from '$lib/components/PackageFingerprint.svelte';
 	import { countPackageTypes } from '$lib/fingerprint';
+	import type { PackageInput } from '$lib/packages';
 
 	let { data }: { data: PageData } = $props();
 
@@ -10,7 +11,7 @@
 
 	const totalPackages = $derived(
 		data.viewType === 'profile' && data.configs
-			? data.configs.reduce((sum: number, config: any) => {
+			? data.configs.reduce((sum, config) => {
 				const count = getPackageCount(config.packages);
 				return sum + count;
 			}, 0)
@@ -24,15 +25,21 @@
 		return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 	}
 
-	function getPackageCount(packages: any[]): number {
+	function getPackageCount(packages: PackageInput[]): number {
 		if (!Array.isArray(packages)) return 0;
 		return packages.length;
 	}
 
-	function getPackageBreakdown(packages: any[]): string {
+	function getPackageBreakdown(packages: PackageInput[]): string {
 		if (!Array.isArray(packages)) return '0 packages';
-		const cli = packages.filter((p: any) => p.type !== 'cask' && p.type !== 'npm').length;
-		const apps = packages.filter((p: any) => p.type === 'cask').length;
+		const cli = packages.filter((p) => {
+			const type = typeof p === 'string' ? 'formula' : p.type;
+			return type !== 'cask' && type !== 'npm';
+		}).length;
+		const apps = packages.filter((p) => {
+			const type = typeof p === 'string' ? 'formula' : p.type;
+			return type === 'cask';
+		}).length;
 		const parts = [];
 		if (cli > 0) parts.push(`${cli} cli`);
 		if (apps > 0) parts.push(`${apps} apps`);

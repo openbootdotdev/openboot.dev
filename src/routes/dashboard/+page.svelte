@@ -4,6 +4,7 @@
 	import Button from '$lib/components/Button.svelte';
 	import ConfigRow from '$lib/components/ConfigRow.svelte';
 	import { auth } from '$lib/stores/auth';
+	import type { PackageInput } from '$lib/packages';
 
 	interface Config {
 		id: string;
@@ -13,7 +14,7 @@
 		base_preset: string;
 		visibility: string;
 		alias: string | null;
-		packages?: any[];
+		packages?: PackageInput[];
 		custom_script?: string;
 		dotfiles_repo?: string;
 		updated_at?: string;

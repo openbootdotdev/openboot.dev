@@ -1,10 +1,28 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { normalizePackages, resolvePackages } from '$lib/packages';
+	import { normalizePackages, resolvePackages, type PackageInput } from '$lib/packages';
+	import type { ConfigSnapshot, SnapshotMacOSPref } from '$lib/types';
 	import { getCatalogItem } from '$lib/macos-prefs-catalog';
 	import ShareModal from '$lib/components/ShareModal.svelte';
 	import MacOSPreferencesDisplay from '$lib/components/MacOSPreferencesDisplay.svelte';
 	import PackageFingerprint from '$lib/components/PackageFingerprint.svelte';
+
+	interface ConfigDetailData {
+		id: string;
+		slug: string;
+		name: string;
+		description?: string | null;
+		base_preset?: string | null;
+		visibility?: string | null;
+		alias?: string | null;
+		custom_script?: string | null;
+		dotfiles_repo?: string | null;
+		install_count?: number;
+		updated_at?: string | number | null;
+		snapshot_at?: string | null;
+		packages?: PackageInput[];
+		snapshot?: ConfigSnapshot | null;
+	}
 
 	let {
 		configUser,
@@ -12,7 +30,7 @@
 		packageDescriptions = {}
 	}: {
 		configUser: { username: string; avatar_url: string | null };
-		config: any;
+		config: ConfigDetailData;
 		packageDescriptions: Record<string, string>;
 	} = $props();
 
@@ -147,15 +165,15 @@
 
 	const visibility = $derived((config.visibility || 'public') as string);
 
-	const snapshot = $derived(config.snapshot || {});
+	const snapshot = $derived<ConfigSnapshot>(config.snapshot || {});
 	const macosPrefs = $derived(snapshot.macos_prefs || []);
 	const shell = $derived(snapshot.shell || {});
 	const git = $derived(snapshot.git || {});
 	const devToolsRaw = $derived(snapshot.dev_tools || []);
-	const devTools = $derived(devToolsRaw.map((t: any) => (typeof t === 'string' ? t : t?.name || String(t))));
+	const devTools = $derived(devToolsRaw.map((t) => (typeof t === 'string' ? t : t?.name || String(t))));
 
 	const prefsByCategory = $derived.by(() => {
-		const map: Record<string, { pref: any; catalogItem: ReturnType<typeof getCatalogItem> }[]> = {};
+		const map: Record<string, { pref: SnapshotMacOSPref; catalogItem: ReturnType<typeof getCatalogItem> }[]> = {};
 		for (const pref of macosPrefs) {
 			const catalogItem = getCatalogItem(pref.domain, pref.key);
 			const category = catalogItem?.category ?? 'Custom';

@@ -57,7 +57,7 @@ export const GET: RequestHandler = async ({ platform, cookies, params, request }
 	type MacOSPrefOut = { domain: string; key: string; type?: string; value: string; desc?: string; host?: string };
 	let macosPrefs: MacOSPrefOut[] | null = null;
 	if (parsedSnapshot) {
-		const rawPrefs = (parsedSnapshot as any).macos_prefs;
+		const rawPrefs = parsedSnapshot.macos_prefs;
 		if (Array.isArray(rawPrefs) && rawPrefs.length > 0) {
 			const filtered = rawPrefs
 				.filter(

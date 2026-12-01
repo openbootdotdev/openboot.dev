@@ -30,9 +30,7 @@ export default [
 		},
 		rules: {
 			// AGENTS.md: "Do not use `as any` or `@ts-ignore`; model the type instead".
-			// Warn for now — full cleanup is tracked separately; `validate`
-			// fails only on errors so existing call sites don't block.
-			'@typescript-eslint/no-explicit-any': 'warn',
+			'@typescript-eslint/no-explicit-any': 'error',
 			'@typescript-eslint/ban-ts-comment': 'error',
 
 			// Stop merge of forgotten variables/imports without blocking

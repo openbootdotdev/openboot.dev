@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import PackageFingerprint from '$lib/components/PackageFingerprint.svelte';
 	import { countPackageTypes } from '$lib/fingerprint';
+	import type { PackageInput } from '$lib/packages';
 
 	interface Config {
 		id: string;
@@ -14,7 +15,7 @@
 		created_at: string;
 		username: string;
 		avatar_url: string;
-		packages?: any[];
+		packages?: PackageInput[] | string;
 		featured?: number;
 	}
 
@@ -60,7 +61,7 @@
 		loadConfigs(false);
 	}
 
-	function getPackages(config: Config): any[] {
+	function getPackages(config: Config): PackageInput[] {
 		if (!config.packages) return [];
 		if (typeof config.packages === 'string') {
 			try {
@@ -75,11 +76,11 @@
 
 	function getPackageBreakdown(config: Config): { cli: number; apps: number } {
 		const packages = getPackages(config);
-		const cli = packages.filter((p: any) => {
+		const cli = packages.filter((p) => {
 			const type = typeof p === 'string' ? 'formula' : p.type;
 			return type !== 'cask' && type !== 'npm';
 		}).length;
-		const apps = packages.filter((p: any) => {
+		const apps = packages.filter((p) => {
 			const type = typeof p === 'string' ? 'formula' : p.type;
 			return type === 'cask';
 		}).length;

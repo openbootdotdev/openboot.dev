@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { getCatalogItem } from '$lib/macos-prefs-catalog';
+	import type { SnapshotMacOSPref } from '$lib/types';
 
 	let {
 		prefsByCategory,
 		prefCategoryNames
 	}: {
-		prefsByCategory: Record<string, { pref: any; catalogItem: ReturnType<typeof getCatalogItem> }[]>;
+		prefsByCategory: Record<string, { pref: SnapshotMacOSPref; catalogItem: ReturnType<typeof getCatalogItem> }[]>;
 		prefCategoryNames: string[];
 	} = $props();
 </script>
