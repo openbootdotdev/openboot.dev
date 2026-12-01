@@ -10,7 +10,7 @@
 		onnavigate: (slug: string) => void;
 	}
 
-	let { open, searchIndex, onclose, onnavigate }: Props = $props();
+	const { open, searchIndex, onclose, onnavigate }: Props = $props();
 
 	let query = $state('');
 	let selectedIndex = $state(-1);
@@ -22,7 +22,7 @@
 		score?: number;
 	}
 
-	let fuse = $derived(
+	const fuse = $derived(
 		new Fuse(searchIndex, {
 			keys: [
 				{ name: 'title', weight: 3 },
@@ -36,7 +36,7 @@
 		})
 	);
 
-	let results = $derived.by<SearchResult[]>(() => {
+	const results = $derived.by<SearchResult[]>(() => {
 		if (query.trim().length === 0) return [];
 		const fuseResults = fuse.search(query).slice(0, 8);
 		return fuseResults.map((r) => {
@@ -141,7 +141,7 @@
 			</div>
 			{#if results.length > 0}
 				<ul class="search-results" role="listbox" bind:this={resultsRef}>
-					{#each results as result, i}
+					{#each results as result, i (result.slug)}
 						<li role="option" aria-selected={i === selectedIndex} class:selected={i === selectedIndex}>
 							<button onclick={() => select(result)}>
 								<span class="result-group">{result.group}</span>
@@ -157,7 +157,7 @@
 				<div class="search-empty">No results for "{query}"</div>
 			{:else}
 				<ul class="search-results" role="listbox" bind:this={resultsRef}>
-					{#each searchIndex as entry, i}
+					{#each searchIndex as entry, i (entry.slug)}
 						<li role="option" aria-selected={i === selectedIndex} class:selected={i === selectedIndex}>
 							<button onclick={() => select(entry)}>
 								<span class="result-group">{entry.group}</span>

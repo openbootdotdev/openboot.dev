@@ -75,7 +75,7 @@ function buildSearchIndex(): SearchEntry[] {
 		const headings = headingMatches.map((h) => h.replace(/^#{2,3}\s+/, '').trim());
 
 		// Extract plain text content (strip markdown syntax)
-		let content = rawContent
+		const content = rawContent
 			// Remove frontmatter
 			.replace(/^---[\s\S]*?---\n/, '')
 			// Remove code blocks

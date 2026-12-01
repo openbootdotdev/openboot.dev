@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import Button from '$lib/components/Button.svelte';
@@ -41,7 +42,7 @@
 	onMount(async () => {
 		await auth.check();
 		if (!$auth.user && !$auth.loading) {
-			goto('/login?return_to=/dashboard');
+			goto(resolve('/login?return_to=/dashboard'));
 			return;
 		}
 		await loadConfigs();
@@ -93,7 +94,7 @@
 					snapshot: source.snapshot || null
 				})
 			);
-			goto('/dashboard/edit/_new');
+			goto(resolve('/dashboard/edit/[slug]', { slug: '_new' }));
 		} catch {
 			alert('Failed to duplicate');
 		}
@@ -182,7 +183,7 @@
 
 		switch (action) {
 			case 'edit':
-				goto(`/dashboard/edit/${slug}`);
+				goto(resolve('/dashboard/edit/[slug]', { slug }));
 				break;
 			case 'delete':
 				deleteConfig(slug);
@@ -241,7 +242,7 @@
 					]
 				})
 			);
-			goto('/dashboard/edit/_new');
+			goto(resolve('/dashboard/edit/[slug]', { slug: '_new' }));
 		} catch {
 			importError = 'Failed to parse Brewfile';
 		} finally {
@@ -272,7 +273,7 @@
 			</div>
 			<div class="header-actions">
 				<button class="btn-import" onclick={() => (showImportModal = true)}>Import Brewfile</button>
-				<button class="btn-new" onclick={() => goto('/dashboard/edit/_new')}>
+				<button class="btn-new" onclick={() => goto(resolve('/dashboard/edit/[slug]', { slug: '_new' }))}>
 					<span class="plus">+</span> New config
 				</button>
 			</div>
@@ -300,7 +301,9 @@
 				</div>
 				<h3 class="empty-title">No configurations yet</h3>
 				<p class="empty-desc">Define your machine's DNA. Create a config to get a custom install URL.</p>
-				<Button variant="primary" onclick={() => goto('/dashboard/edit/_new')}>Create First Config</Button>
+				<Button variant="primary" onclick={() => goto(resolve('/dashboard/edit/[slug]', { slug: '_new' }))}
+					>Create First Config</Button
+				>
 			</div>
 		{:else}
 			<div class="config-list">

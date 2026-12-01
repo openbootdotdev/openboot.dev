@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { normalizePackages, resolvePackages, type PackageInput } from '$lib/packages';
 	import type { ConfigSnapshot, SnapshotMacOSPref } from '$lib/types';
 	import { getCatalogItem } from '$lib/macos-prefs-catalog';
@@ -24,7 +25,7 @@
 		snapshot?: ConfigSnapshot | null;
 	}
 
-	let {
+	const {
 		configUser,
 		config,
 		packageDescriptions = {}
@@ -91,7 +92,7 @@
 				forking = false;
 				return;
 			}
-			goto('/dashboard');
+			goto(resolve('/dashboard'));
 		} catch {
 			forkError = 'Network error. Please try again.';
 			forking = false;
@@ -121,17 +122,6 @@
 		else ms = Date.parse(String(value));
 		if (Number.isNaN(ms)) return '';
 		return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-	}
-
-	function escapeHtml(str: string): string {
-		return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-	}
-
-	/** Color comments muted and the leading command token accent, comp-style. */
-	function scriptLine(line: string): string {
-		const esc = escapeHtml(line);
-		if (/^\s*#/.test(line)) return `<span class="cmt">${esc}</span>`;
-		return esc.replace(/^(\s*)([\w./-]+)/, (_m, sp, cmd) => `${sp}<span class="cmd">${cmd}</span>`);
 	}
 
 	const dotfilesLabel = $derived(
@@ -188,7 +178,7 @@
 <div class="page">
 	<div class="container">
 		<div class="topbar">
-			<a href="/explore" class="back">
+			<a href={resolve('/explore')} class="back">
 				<svg
 					width="15"
 					height="15"
@@ -238,7 +228,8 @@
 							{:else}
 								<span class="avatar avatar-ph">{configUser.username.charAt(0).toLowerCase()}</span>
 							{/if}
-							<a href="/{configUser.username}" class="user">@{configUser.username}</a>
+							<a href={resolve('/[username]', { username: configUser.username })} class="user">@{configUser.username}</a
+							>
 							<span class="vis-badge" class:public={visibility === 'public'}>{visibility}</span>
 						</div>
 
@@ -272,7 +263,7 @@
 							{/if}
 							{#if dnaLegend.length > 0}
 								<span class="counts">
-									{#each dnaLegend as l}
+									{#each dnaLegend as l (l.color)}
 										<span class="count" title={l.label}
 											><span class="swatch" style="background:{l.color};"></span>{l.n}</span
 										>
@@ -314,7 +305,7 @@
 								class="v link"
 								href={config.dotfiles_repo}
 								target="_blank"
-								rel="noopener noreferrer">{dotfilesLabel}</a
+								rel="external noopener noreferrer">{dotfilesLabel}</a
 							>
 						</div>
 					{/if}
@@ -331,8 +322,13 @@
 						<span class="count">{configCli.length}</span>
 					</h3>
 					<div class="pkg-grid">
-						{#each configCli as p}
-							<a class="pkg-card" href={getPackageUrl(p.name, 'formula')} target="_blank" rel="noopener noreferrer">
+						{#each configCli as p (p.name)}
+							<a
+								class="pkg-card"
+								href={getPackageUrl(p.name, 'formula')}
+								target="_blank"
+								rel="external noopener noreferrer"
+							>
 								<span class="pkg-name accent">{displayName(p.name)}</span>
 								{#if packageDescriptions[p.name]}<span class="pkg-desc">{packageDescriptions[p.name]}</span>{/if}
 							</a>
@@ -348,8 +344,13 @@
 						<span class="count">{configApps.length}</span>
 					</h3>
 					<div class="pkg-grid">
-						{#each configApps as p}
-							<a class="pkg-card" href={getPackageUrl(p.name, 'cask')} target="_blank" rel="noopener noreferrer">
+						{#each configApps as p (p.name)}
+							<a
+								class="pkg-card"
+								href={getPackageUrl(p.name, 'cask')}
+								target="_blank"
+								rel="external noopener noreferrer"
+							>
 								<span class="pkg-name amber">{displayName(p.name)}</span>
 								{#if packageDescriptions[p.name]}<span class="pkg-desc">{packageDescriptions[p.name]}</span>{/if}
 							</a>
@@ -365,8 +366,8 @@
 						<span class="count">{configNpm.length}</span>
 					</h3>
 					<div class="chips">
-						{#each configNpm as p}
-							<a class="chip npm" href={getPackageUrl(p.name, 'npm')} target="_blank" rel="noopener noreferrer"
+						{#each configNpm as p (p.name)}
+							<a class="chip npm" href={getPackageUrl(p.name, 'npm')} target="_blank" rel="external noopener noreferrer"
 								>{p.name}</a
 							>
 						{/each}
@@ -381,7 +382,7 @@
 						<span class="count">{configTaps.length}</span>
 					</h3>
 					<div class="chips">
-						{#each configTaps as p}
+						{#each configTaps as p (p.name)}
 							<span class="chip">{p.name}</span>
 						{/each}
 					</div>
@@ -394,8 +395,17 @@
 					<div class="term">
 						<div class="term-head">runs after packages install</div>
 						<div class="term-body">
-							{#each config.custom_script.split('\n') as line}
-								<div>{@html scriptLine(line)}</div>
+							{#each config.custom_script.split('\n') as line, i (i)}
+								{@const command = /^(\s*)([\w./-]+)/.exec(line)}
+								<div>
+									{#if /^\s*#/.test(line)}
+										<span class="cmt">{line}</span>
+									{:else if command}
+										{command[1]}<span class="cmd">{command[2]}</span>{line.slice(command[0].length)}
+									{:else}
+										{line}
+									{/if}
+								</div>
 							{/each}
 						</div>
 					</div>
@@ -422,7 +432,7 @@
 						{#if shell.theme}<div class="kv-row">
 								<span class="k">Theme</span><span class="v">{shell.theme}</span>
 							</div>{/if}
-						{#each Object.entries(git) as [key, value]}
+						{#each Object.entries(git) as [key, value] (key)}
 							<div class="kv-row"><span class="k">git.{key}</span><span class="v">{value}</span></div>
 						{/each}
 					</div>
@@ -433,7 +443,7 @@
 				<section class="pkg-section">
 					<h3 class="pkg-head">Dev tools <span class="count">{devTools.length}</span></h3>
 					<div class="chips">
-						{#each devTools as tool}
+						{#each devTools as tool, i (i)}
 							<span class="chip">{tool}</span>
 						{/each}
 					</div>
@@ -925,11 +935,11 @@
 		overflow-x: auto;
 	}
 
-	.term-body :global(.cmd) {
+	.term-body .cmd {
 		color: var(--accent);
 	}
 
-	.term-body :global(.cmt) {
+	.term-body .cmt {
 		color: var(--text-muted);
 	}
 

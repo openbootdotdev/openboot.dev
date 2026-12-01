@@ -85,9 +85,6 @@ ideally one rule per PR so the diff is reviewable:
 
 | Rule | Why warn today | Promote when |
 |---|---|---|
-| `svelte/require-each-key` | ~10 unkeyed `{#each}` blocks | Each route owns its fix |
-| `svelte/no-navigation-without-resolve` | ~10 `<a href>` / `goto()` without `resolve()` | Svelte 5 routing migration |
-| `svelte/prefer-svelte-reactivity` | `new Set()` instead of `SvelteSet` in 2 files | Replace inline |
 | `no-useless-escape` | bash-template strings escape `\$` for shell interpolation | False-positive review — likely stay warn |
 
 ## What's intentionally NOT in the harness

@@ -151,7 +151,7 @@
 		</div>
 
 		<div class="grid">
-			{#each mockConfigs as config, i}
+			{#each mockConfigs as config, i (config.id)}
 				<div class="card-wrap" style="animation-delay: {i * 50}ms">
 					<ConfigCard {config} username="fullstackjam" onaction={handleAction} />
 				</div>

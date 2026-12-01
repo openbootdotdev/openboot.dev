@@ -2,7 +2,7 @@
 	import { getCatalogItem } from '$lib/macos-prefs-catalog';
 	import type { SnapshotMacOSPref } from '$lib/types';
 
-	let {
+	const {
 		prefsByCategory,
 		prefCategoryNames
 	}: {
@@ -12,7 +12,7 @@
 </script>
 
 <div class="prefs-accordion">
-	{#each prefCategoryNames as cat}
+	{#each prefCategoryNames as cat (cat)}
 		{@const items = prefsByCategory[cat]}
 		<div class="prefs-acc-group">
 			<div class="prefs-acc-header">
@@ -20,7 +20,7 @@
 				<span class="prefs-acc-count">{items.length}</span>
 			</div>
 			<div class="prefs-acc-body">
-				{#each items as { pref, catalogItem }}
+				{#each items as { pref, catalogItem }, i (i)}
 					<div class="prefs-kv-row">
 						<span class="prefs-kv-label">{catalogItem?.label ?? pref.key}</span>
 						<span class="prefs-kv-value">

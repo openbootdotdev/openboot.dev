@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import PackageFingerprint from '$lib/components/PackageFingerprint.svelte';
 	import { countPackageTypes } from '$lib/fingerprint';
@@ -24,7 +25,7 @@
 	let sortBy = $state<'featured' | 'installs' | 'trending' | 'new' | 'recent'>('featured');
 	let offset = $state(0);
 	let total = $state(0);
-	let limit = 24;
+	const limit = 24;
 
 	async function loadConfigs(reset = false) {
 		if (reset) {
@@ -144,7 +145,7 @@
 
 		{#if loading && configs.length === 0}
 			<div class="configs-grid">
-				{#each Array(6) as _}
+				{#each Array(6) as _, i (i)}
 					<div class="skeleton-card">
 						<div class="skeleton-header">
 							<div class="skeleton-avatar"></div>
@@ -173,12 +174,13 @@
 				</svg>
 				<h3 class="empty-title">No configurations yet</h3>
 				<p class="empty-desc">Be the first to share your setup with <code>openboot snapshot</code></p>
-				<a href="/login" class="empty-cta">Get started</a>
+				<a href={resolve('/login')} class="empty-cta">Get started</a>
 			</div>
 		{:else}
 			<div class="configs-grid">
-				{#each configs as config}
-					<a href="/{config.username}/{config.slug}" class="config-card">
+				<!-- Offset pagination can return the same ID twice if the order changes between requests. -->
+				{#each configs as config (config)}
+					<a href={resolve('/[username]/[slug]', { username: config.username, slug: config.slug })} class="config-card">
 						<div class="card-header">
 							<div class="user-info">
 								{#if config.avatar_url}
@@ -237,7 +239,7 @@
 			<div class="cta-content">
 				<h3 class="cta-title">Create your own config and share it with the community</h3>
 				<p class="cta-desc">Capture your development environment in seconds and share it with a single command.</p>
-				<a href="/login?return_to=/dashboard" class="cta-button">
+				<a href={resolve('/login?return_to=/dashboard')} class="cta-button">
 					Get started
 					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 						<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>

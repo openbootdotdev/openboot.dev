@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { buildFingerprint, type TypeCounts } from '$lib/fingerprint';
 
-	let {
+	const {
 		counts,
 		seed,
 		delayStep = 26,

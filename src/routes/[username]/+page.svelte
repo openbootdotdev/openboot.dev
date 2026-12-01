@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
 	import ConfigDetail from '$lib/components/ConfigDetail.svelte';
 	import PackageFingerprint from '$lib/components/PackageFingerprint.svelte';
 	import { countPackageTypes } from '$lib/fingerprint';
 	import type { PackageInput } from '$lib/packages';
 
-	let { data }: { data: PageData } = $props();
+	const { data }: { data: PageData } = $props();
 
 	let copiedUrl = $state(false);
 
@@ -133,14 +134,14 @@
 			<section class="empty-state">
 				<h3 class="empty-title">No public configurations yet</h3>
 				<p class="empty-desc">This user hasn't shared any public configs.</p>
-				<a href="/login?return_to=/dashboard" class="empty-cta">Create your own config</a>
+				<a href={resolve('/login?return_to=/dashboard')} class="empty-cta">Create your own config</a>
 			</section>
 		{:else}
 			<section class="configs-section">
 				<p class="section-eyebrow"><span class="accent">&gt;</span> public configurations</p>
 				<div class="configs-grid">
 					{#each data.configs as config (config.id)}
-						<a href="/{data.profileUser.username}/{config.slug}" class="config-card">
+						<a href={resolve('/[username]/[slug]', { username: data.profileUser.username, slug: config.slug })} class="config-card">
 							<div class="card-header">
 								<div class="user-info">
 									{#if data.profileUser.avatar_url}
@@ -181,7 +182,7 @@
 				<h3 class="cta-title">Create your own config</h3>
 				<p class="cta-desc">Build custom install scripts for your team or projects in minutes.</p>
 			</div>
-			<a href="/login?return_to=/dashboard" class="cta-button"><span class="pencil">✎</span> Get started</a>
+			<a href={resolve('/login?return_to=/dashboard')} class="cta-button"><span class="pencil">✎</span> Get started</a>
 		</section>
 	</main>
 </div>

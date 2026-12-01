@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/stores';
 	import { browser } from '$app/environment';
 
@@ -36,7 +37,7 @@
 <div class="login-container">
 	<div class="login-card">
 		<div class="login-header">
-			<a href="/" class="logo">OpenBoot</a>
+			<a href={resolve('/')} class="logo">OpenBoot</a>
 			<h1>Sign in to OpenBoot</h1>
 			<p>Create and manage your dev environment configurations</p>
 		</div>
@@ -67,7 +68,7 @@
 		</div>
 
 		<p class="login-footer">
-			By signing in, you agree to our <a href="/docs">terms of service</a>
+			By signing in, you agree to our <a href={resolve('/docs')}>terms of service</a>
 		</p>
 	</div>
 </div>

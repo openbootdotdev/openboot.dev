@@ -1,9 +1,11 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/stores';
 	import { afterNavigate, onNavigate, goto } from '$app/navigation';
 	import { onMount, tick } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 
-	let { data, children } = $props();
+	const { data, children } = $props();
 
 	let mobileMenuOpen = $state(false);
 	let mobileTocOpen = $state(false);
@@ -23,14 +25,14 @@
 	let tocIndicatorHeight = $state(0);
 	let tocNavRef = $state<HTMLElement | null>(null);
 
-	let collapsedGroups = $state<Set<string>>(new Set());
+	let collapsedGroups = $state.raw(new SvelteSet<string>());
 
-	let currentSlug = $derived($page.params.slug ?? '');
+	const currentSlug = $derived($page.params.slug ?? '');
 
-	let allDocs = $derived(data.allDocs ?? []);
-	let currentIndex = $derived(allDocs.findIndex((d: { slug: string }) => d.slug === currentSlug));
-	let prev = $derived(currentIndex > 0 ? allDocs[currentIndex - 1] : null);
-	let next = $derived(currentIndex < allDocs.length - 1 ? allDocs[currentIndex + 1] : null);
+	const allDocs = $derived(data.allDocs ?? []);
+	const currentIndex = $derived(allDocs.findIndex((d: { slug: string }) => d.slug === currentSlug));
+	const prev = $derived(currentIndex > 0 ? allDocs[currentIndex - 1] : null);
+	const next = $derived(currentIndex < allDocs.length - 1 ? allDocs[currentIndex + 1] : null);
 
 	function closeMobileMenu() {
 		mobileMenuOpen = false;
@@ -41,7 +43,7 @@
 	}
 
 	function smartCollapseGroups() {
-		const newCollapsed = new Set<string>();
+		const newCollapsed = new SvelteSet<string>();
 		for (const group of data.groups) {
 			if (!group.label) continue;
 			const hasActive = group.items.some((item: { slug: string }) => item.slug === currentSlug);
@@ -51,13 +53,11 @@
 	}
 
 	function toggleGroup(label: string) {
-		const updated = new Set(collapsedGroups);
-		if (updated.has(label)) {
-			updated.delete(label);
+		if (collapsedGroups.has(label)) {
+			collapsedGroups.delete(label);
 		} else {
-			updated.add(label);
+			collapsedGroups.add(label);
 		}
-		collapsedGroups = updated;
 	}
 
 	function updateTocIndicator() {
@@ -155,10 +155,10 @@
 
 			if (e.key === 'ArrowLeft' && prev) {
 				e.preventDefault();
-				goto(`/docs/${prev.slug}`);
+				goto(resolve('/docs/[slug]', { slug: prev.slug }));
 			} else if (e.key === 'ArrowRight' && next) {
 				e.preventDefault();
-				goto(`/docs/${next.slug}`);
+				goto(resolve('/docs/[slug]', { slug: next.slug }));
 			}
 		}
 
@@ -181,9 +181,9 @@
 
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
-		return new Promise((resolve) => {
+		return new Promise((continueNavigation) => {
 			document.startViewTransition(async () => {
-				resolve();
+				continueNavigation();
 				await navigation.complete;
 			});
 		});
@@ -226,7 +226,7 @@
 
 	async function handleSearchNavigate(slug: string) {
 		searchOpen = false;
-		await goto(`/docs/${slug}`);
+		await goto(resolve('/docs/[slug]', { slug }));
 	}
 </script>
 
@@ -269,7 +269,7 @@
 			<kbd>⌘K</kbd>
 		</button>
 		<nav>
-			{#each data.groups as group}
+			{#each data.groups as group (group.label)}
 				{#if group.label}
 					<button
 						class="sidebar-label"
@@ -283,11 +283,11 @@
 					</button>
 				{/if}
 				<div class="sidebar-group-items" class:collapsed={group.label ? collapsedGroups.has(group.label) : false}>
-					{#each group.items as item}
+					{#each group.items as item (item.slug)}
 						<a
 							class="sidebar-item"
 							class:active={currentSlug === item.slug}
-							href="/docs/{item.slug}"
+							href={resolve('/docs/[slug]', { slug: item.slug })}
 							onclick={closeMobileMenu}
 						>
 							{item.title}
@@ -303,7 +303,7 @@
 				</svg>
 				GitHub
 			</a>
-			<a href="/" class="sidebar-link">
+			<a href={resolve('/')} class="sidebar-link">
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
 					<polyline points="9 22 9 12 15 12 15 22" />
@@ -329,7 +329,7 @@
 				</button>
 			</div>
 			<nav>
-				{#each toc as item}
+				{#each toc as item (item.id)}
 					<a
 						class="toc-item"
 						class:toc-h3={item.level === 3}
@@ -353,7 +353,7 @@
 			<div class="toc-label">On this page</div>
 			<nav class="toc-nav" bind:this={tocNavRef}>
 				<div class="toc-indicator" style="top: {tocIndicatorTop}px; height: {tocIndicatorHeight}px;"></div>
-				{#each toc as item}
+				{#each toc as item (item.id)}
 					<a
 						class="toc-item"
 						class:toc-h3={item.level === 3}

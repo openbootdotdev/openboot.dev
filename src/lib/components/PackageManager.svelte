@@ -6,7 +6,7 @@
 		type: 'formula' | 'cask' | 'tap' | 'npm';
 	}
 
-	let {
+	const {
 		selectedPackages,
 		basePreset,
 		togglePackage,

@@ -1,8 +1,9 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import PackageFingerprint from '$lib/components/PackageFingerprint.svelte';
 	import type { PageData } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	const { data }: { data: PageData } = $props();
 
 	let copied = $state('');
 
@@ -215,11 +216,11 @@
 				<section class="community">
 					<div class="community-head" use:reveal>
 						<p class="section-prompt"><span class="accent">&gt;</span> community configs</p>
-						<a href="/explore" class="browse-btn">Browse all configs <span>→</span></a>
+						<a href={resolve('/explore')} class="browse-btn">Browse all configs <span>→</span></a>
 					</div>
 					<div class="community-grid" use:reveal>
 						{#each data.communityConfigs as c (c.slug)}
-							<a class="cc-card" href="/{c.username}/{c.slug}">
+							<a class="cc-card" href={resolve('/[username]/[slug]', { username: c.username, slug: c.slug })}>
 								<div class="cc-head">
 									<h3 class="cc-name">{c.name}</h3>
 									<span class="cc-meta">{c.counts.cli} cli · {c.counts.cask} apps</span>
