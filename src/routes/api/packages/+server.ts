@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { PACKAGE_METADATA } from '$lib/package-metadata';
+import { PACKAGE_METADATA, type PackageMetadata } from '$lib/package-metadata';
 import { PRESET_PACKAGES } from '$lib/presets';
 
 // Build sets of cask and npm package names from presets (source of truth for installer type).
@@ -11,9 +11,10 @@ for (const preset of Object.values(PRESET_PACKAGES)) {
 	for (const name of preset.npm ?? []) npmNames.add(name);
 }
 
-function getInstaller(name: string, metadataType: string): 'formula' | 'cask' | 'npm' {
-	if (npmNames.has(name)) return 'npm';
-	if (caskNames.has(name) || metadataType === 'gui') return 'cask';
+function getInstaller(pkg: PackageMetadata): 'formula' | 'cask' | 'npm' {
+	if (pkg.installer) return pkg.installer;
+	if (npmNames.has(pkg.name)) return 'npm';
+	if (caskNames.has(pkg.name) || pkg.type === 'gui') return 'cask';
 	return 'formula';
 }
 
@@ -23,7 +24,7 @@ export const GET: RequestHandler = async () => {
 		desc: pkg.description,
 		category: pkg.category,
 		type: pkg.type,
-		installer: getInstaller(pkg.name, pkg.type)
+		installer: getInstaller(pkg)
 	}));
 
 	return json(

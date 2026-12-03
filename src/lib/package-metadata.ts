@@ -8,6 +8,7 @@ export interface PackageMetadata {
 	description: string;
 	category: 'essential' | 'development' | 'productivity' | 'optional';
 	type: 'cli' | 'gui' | 'language' | 'devops' | 'database';
+	installer?: 'formula' | 'cask' | 'npm';
 }
 
 export const PACKAGE_METADATA: Record<string, PackageMetadata> = {
@@ -689,6 +690,50 @@ export const PACKAGE_METADATA: Record<string, PackageMetadata> = {
 		description: 'Update package.json dependency versions',
 		category: 'development',
 		type: 'cli'
+	},
+
+	// AI Coding Tools
+	codex: {
+		name: 'codex',
+		description: "OpenAI's coding agent that runs in your terminal",
+		category: 'development',
+		type: 'cli',
+		installer: 'cask'
+	},
+	'codex-app': {
+		name: 'codex-app',
+		description: "OpenAI's Codex desktop app for managing coding agents",
+		category: 'development',
+		type: 'gui',
+		installer: 'cask'
+	},
+	'claude-code': {
+		name: 'claude-code',
+		description: 'Terminal-based AI coding assistant by Anthropic',
+		category: 'development',
+		type: 'cli',
+		installer: 'cask'
+	},
+	cmux: {
+		name: 'cmux',
+		description: 'Ghostty-based terminal with vertical tabs and notifications for AI coding agents',
+		category: 'development',
+		type: 'gui',
+		installer: 'cask'
+	},
+	antigravity: {
+		name: 'antigravity',
+		description: 'Google Antigravity agent orchestration platform',
+		category: 'development',
+		type: 'gui',
+		installer: 'cask'
+	},
+	'grok-bot': {
+		name: 'grok-bot',
+		description: 'xAI Grok Bot desktop assistant',
+		category: 'productivity',
+		type: 'gui',
+		installer: 'cask'
 	}
 };
 
