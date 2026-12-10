@@ -122,9 +122,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	// Prevent indexing of non-content routes
+	const noindexPaths = ['/login', '/dashboard', '/cli-auth', '/preview'];
 	const noindexPrefixes = ['/api/', '/dashboard/', '/cli-auth/', '/install'];
 	const noindexSuffixes = ['/install', '/config', '/og'];
 	const shouldNoindex =
+		noindexPaths.includes(path) ||
 		noindexPrefixes.some((p) => path.startsWith(p)) ||
 		noindexSuffixes.some((s) => path.endsWith(s));
 
