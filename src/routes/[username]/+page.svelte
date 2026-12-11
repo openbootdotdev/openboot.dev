@@ -13,9 +13,9 @@
 	const totalPackages = $derived(
 		data.viewType === 'profile' && data.configs
 			? data.configs.reduce((sum, config) => {
-				const count = getPackageCount(config.packages);
-				return sum + count;
-			}, 0)
+					const count = getPackageCount(config.packages);
+					return sum + count;
+				}, 0)
 			: 0
 	);
 
@@ -51,7 +51,7 @@
 		const url = `openboot.dev/${data.profileUser?.username}`;
 		navigator.clipboard.writeText(url);
 		copiedUrl = true;
-		setTimeout(() => copiedUrl = false, 2000);
+		setTimeout(() => (copiedUrl = false), 2000);
 	}
 
 	function formatInstallCount(count: number): string {
@@ -78,7 +78,10 @@
 		<title>{data.config.name} - OpenBoot</title>
 		<meta name="description" content={data.config.description || `Install ${data.config.name} with OpenBoot`} />
 		<meta property="og:title" content="{data.config.name} - OpenBoot" />
-		<meta property="og:description" content={data.config.description || `Install ${data.config.name} with OpenBoot — one command to set up your Mac.`} />
+		<meta
+			property="og:description"
+			content={data.config.description || `Install ${data.config.name} with OpenBoot — one command to set up your Mac.`}
+		/>
 	{:else}
 		<title>@{data.profileUser.username} - OpenBoot</title>
 		<meta name="description" content="Public configurations by @{data.profileUser.username} on OpenBoot" />
@@ -89,103 +92,130 @@
 </svelte:head>
 
 {#if data.viewType === 'config'}
-<ConfigDetail configUser={data.configUser} config={data.config} packageDescriptions={data.packageDescriptions} />
+	<ConfigDetail configUser={data.configUser} config={data.config} packageDescriptions={data.packageDescriptions} />
 {:else}
+	<div class="page">
+		<main class="container">
+			<section class="profile-hero">
+				<div class="avatar">
+					{#if data.profileUser.avatar_url}
+						<img src={data.profileUser.avatar_url} alt={data.profileUser.username} class="avatar-img" />
+					{:else}
+						<span class="avatar-letter">{data.profileUser.username.charAt(0).toLowerCase()}</span>
+					{/if}
+				</div>
 
-<div class="page">
-	<main class="container">
-		<section class="profile-hero">
-			<div class="avatar">
-				{#if data.profileUser.avatar_url}
-					<img src={data.profileUser.avatar_url} alt={data.profileUser.username} class="avatar-img" />
-				{:else}
-					<span class="avatar-letter">{data.profileUser.username.charAt(0).toLowerCase()}</span>
+				<h1 class="profile-username"><span class="at">@</span>{data.profileUser.username}</h1>
+
+				<button class="profile-url" onclick={copyProfileUrl}>
+					openboot.dev/{data.profileUser.username}
+					{#if copiedUrl}
+						<span class="copied-tooltip">Copied!</span>
+					{/if}
+				</button>
+
+				<p class="member-since">member since {formatDate(data.profileUser.created_at)}</p>
+
+				{#if data.profileUser.username === 'openboot'}
+					<nav class="profile-guides" aria-label="OpenBoot guides">
+						<a href={resolve('/docs/[slug]', { slug: 'quick-start' })}>Quick Start</a>
+						<a href={resolve('/docs/[slug]', { slug: 'new-mac-developer-setup' })}>Set Up a New Mac for Development</a>
+					</nav>
 				{/if}
-			</div>
 
-			<h1 class="profile-username"><span class="at">@</span>{data.profileUser.username}</h1>
-
-			<button class="profile-url" onclick={copyProfileUrl}>
-				openboot.dev/{data.profileUser.username}
-				{#if copiedUrl}
-					<span class="copied-tooltip">Copied!</span>
-				{/if}
-			</button>
-
-			<p class="member-since">member since {formatDate(data.profileUser.created_at)}</p>
-
-			<div class="profile-stats">
-				<div class="stat-card">
-					<div class="stat-value">{data.configs.length}</div>
-					<div class="stat-label">configs</div>
+				<div class="profile-stats">
+					<div class="stat-card">
+						<div class="stat-value">{data.configs.length}</div>
+						<div class="stat-label">configs</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-value">{formatInstallCount(data.totalInstalls)}</div>
+						<div class="stat-label">installs</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-value">{totalPackages}</div>
+						<div class="stat-label">packages</div>
+					</div>
 				</div>
-				<div class="stat-card">
-					<div class="stat-value">{formatInstallCount(data.totalInstalls)}</div>
-					<div class="stat-label">installs</div>
-				</div>
-				<div class="stat-card">
-					<div class="stat-value">{totalPackages}</div>
-					<div class="stat-label">packages</div>
-				</div>
-			</div>
-		</section>
-
-		{#if data.configs.length === 0}
-			<section class="empty-state">
-				<h3 class="empty-title">No public configurations yet</h3>
-				<p class="empty-desc">This user hasn't shared any public configs.</p>
-				<a href={resolve('/login?return_to=/dashboard')} class="empty-cta">Create your own config</a>
 			</section>
-		{:else}
-			<section class="configs-section">
-				<p class="section-eyebrow"><span class="accent">&gt;</span> public configurations</p>
-				<div class="configs-grid">
-					{#each data.configs as config (config.id)}
-						<a href={resolve('/[username]/[slug]', { username: data.profileUser.username, slug: config.slug })} class="config-card">
-							<div class="card-header">
-								<div class="user-info">
-									{#if data.profileUser.avatar_url}
-										<img src={data.profileUser.avatar_url} alt={data.profileUser.username} class="card-avatar" />
-									{:else}
-										<span class="card-avatar-letter">{data.profileUser.username.charAt(0).toLowerCase()}</span>
-									{/if}
-									<span class="card-username">@{data.profileUser.username}</span>
+
+			{#if data.configs.length === 0}
+				<section class="empty-state">
+					<h3 class="empty-title">No public configurations yet</h3>
+					<p class="empty-desc">This user hasn't shared any public configs.</p>
+					<a href={resolve('/login?return_to=/dashboard')} class="empty-cta">Create your own config</a>
+				</section>
+			{:else}
+				<section class="configs-section">
+					<p class="section-eyebrow"><span class="accent">&gt;</span> public configurations</p>
+					<div class="configs-grid">
+						{#each data.configs as config (config.id)}
+							<a
+								href={resolve('/[username]/[slug]', { username: data.profileUser.username, slug: config.slug })}
+								class="config-card"
+							>
+								<div class="card-header">
+									<div class="user-info">
+										{#if data.profileUser.avatar_url}
+											<img src={data.profileUser.avatar_url} alt={data.profileUser.username} class="card-avatar" />
+										{:else}
+											<span class="card-avatar-letter">{data.profileUser.username.charAt(0).toLowerCase()}</span>
+										{/if}
+										<span class="card-username">@{data.profileUser.username}</span>
+									</div>
+									<span class="preset-badge">{config.base_preset}</span>
 								</div>
-								<span class="preset-badge">{config.base_preset}</span>
-							</div>
-							<h3 class="config-name">{config.name}</h3>
-							{#if config.description}
-								<p class="config-description">{config.description}</p>
-							{/if}
-							<div class="card-fingerprint" aria-hidden="true">
-								<PackageFingerprint counts={countPackageTypes(config.packages)} seed={config.slug} />
-							</div>
-							<div class="card-footer">
-								<span class="stat-pkgs">{getPackageBreakdown(config.packages)}</span>
-								<span class="stat-installs">
-									<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-									{config.install_count || 0}
-								</span>
-								<span class="stat-date">{formatDate2(config.updated_at)}</span>
-							</div>
-							<div class="install-preview">
-								<code><span class="prompt">$</span> curl -fsSL openboot.dev/{data.profileUser.username}/{config.slug} | bash</code>
-							</div>
-						</a>
-					{/each}
-				</div>
-			</section>
-		{/if}
+								<h3 class="config-name">{config.name}</h3>
+								{#if config.description}
+									<p class="config-description">{config.description}</p>
+								{/if}
+								<div class="card-fingerprint" aria-hidden="true">
+									<PackageFingerprint counts={countPackageTypes(config.packages)} seed={config.slug} />
+								</div>
+								<div class="card-footer">
+									<span class="stat-pkgs">{getPackageBreakdown(config.packages)}</span>
+									<span class="stat-installs">
+										<svg
+											width="13"
+											height="13"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line
+												x1="12"
+												y1="15"
+												x2="12"
+												y2="3"
+											/></svg
+										>
+										{config.install_count || 0}
+									</span>
+									<span class="stat-date">{formatDate2(config.updated_at)}</span>
+								</div>
+								<div class="install-preview">
+									<code
+										><span class="prompt">$</span> curl -fsSL openboot.dev/{data.profileUser.username}/{config.slug} | bash</code
+									>
+								</div>
+							</a>
+						{/each}
+					</div>
+				</section>
+			{/if}
 
-		<section class="cta-banner">
-			<div>
-				<h3 class="cta-title">Create your own config</h3>
-				<p class="cta-desc">Build custom install scripts for your team or projects in minutes.</p>
-			</div>
-			<a href={resolve('/login?return_to=/dashboard')} class="cta-button"><span class="pencil">✎</span> Get started</a>
-		</section>
-	</main>
-</div>
+			<section class="cta-banner">
+				<div>
+					<h3 class="cta-title">Create your own config</h3>
+					<p class="cta-desc">Build custom install scripts for your team or projects in minutes.</p>
+				</div>
+				<a href={resolve('/login?return_to=/dashboard')} class="cta-button"><span class="pencil">✎</span> Get started</a
+				>
+			</section>
+		</main>
+	</div>
 {/if}
 
 <style>
@@ -283,6 +313,21 @@
 		margin: 0;
 	}
 
+	.profile-guides {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px 20px;
+		margin-top: 16px;
+		font-size: 0.85rem;
+	}
+
+	.profile-guides a {
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
 	.profile-stats {
 		display: flex;
 		justify-content: center;
@@ -345,7 +390,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+		transition:
+			transform 0.2s ease,
+			border-color 0.2s ease,
+			box-shadow 0.2s ease;
 	}
 
 	.config-card:hover {
@@ -562,7 +610,9 @@
 		text-decoration: none;
 		cursor: pointer;
 		white-space: nowrap;
-		transition: filter 0.16s ease, transform 0.16s ease;
+		transition:
+			filter 0.16s ease,
+			transform 0.16s ease;
 	}
 
 	.cta-button:hover {
