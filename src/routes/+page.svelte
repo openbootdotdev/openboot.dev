@@ -16,9 +16,7 @@
 	// Scroll-reveal: arm an element (hidden + offset) then reveal when it enters
 	// the viewport. Skipped under reduced-motion so content stays visible.
 	function reveal(node: HTMLElement, params: { index?: number } = {}) {
-		const reduce =
-			typeof window !== 'undefined' &&
-			window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		if (reduce) return;
 		node.classList.add('ob-rv-armed');
 		if (params.index) node.style.transitionDelay = `${params.index * 85}ms`;
@@ -69,32 +67,44 @@
 
 <svelte:head>
 	<title>OpenBoot - Set up your Mac in one command</title>
-	<meta name="description" content="One command installs Git, Node, Docker, VS Code, shell config, dotfiles—everything you'd spend hours installing manually. Snapshot your setup and share it with your team." />
+	<link rel="canonical" href="https://openboot.dev/" />
+	<meta
+		name="description"
+		content="One command installs Git, Node, Docker, VS Code, shell config, dotfiles—everything you'd spend hours installing manually. Snapshot your setup and share it with your team."
+	/>
 	<meta property="og:title" content="OpenBoot - Set up your Mac in one command" />
-	<meta property="og:description" content="One command installs Git, Node, Docker, VS Code, shell config, dotfiles—everything you'd spend hours installing manually. Snapshot your setup and share it with your team." />
+	<meta
+		property="og:description"
+		content="One command installs Git, Node, Docker, VS Code, shell config, dotfiles—everything you'd spend hours installing manually. Snapshot your setup and share it with your team."
+	/>
 	<meta property="og:image" content="https://openboot.dev/og-image.png" />
 	<meta property="og:url" content="https://openboot.dev" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="OpenBoot - Automate macOS dev environment setup" />
-	<meta name="twitter:description" content="CLI that installs Homebrew packages, apps, shell config, dotfiles, and macOS preferences in one run. Open source, zero telemetry." />
+	<meta
+		name="twitter:description"
+		content="CLI that installs Homebrew packages, apps, shell config, dotfiles, and macOS preferences in one run. Open source, zero telemetry."
+	/>
 	<meta name="twitter:image" content="https://openboot.dev/og-image.png" />
-	<script type="application/ld+json">{JSON.stringify({
-		"@context": "https://schema.org",
-		"@type": "SoftwareApplication",
-		"name": "OpenBoot",
-		"url": "https://openboot.dev",
-		"applicationCategory": "DeveloperApplication",
-		"operatingSystem": "macOS",
-		"description": "Set up your Mac dev environment in one command. Installs Homebrew packages, apps, shell config, dotfiles, and macOS preferences. Snapshot your setup and share it with your team.",
-		"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-		"license": "https://github.com/openbootdotdev/openboot/blob/main/LICENSE",
-		"codeRepository": "https://github.com/openbootdotdev/openboot",
-		"publisher": {
-			"@type": "Organization",
+	<script type="application/ld+json">
+		{
+			"@context": "https://schema.org",
+			"@type": "SoftwareApplication",
 			"name": "OpenBoot",
-			"url": "https://openboot.dev"
+			"url": "https://openboot.dev",
+			"applicationCategory": "DeveloperApplication",
+			"operatingSystem": "macOS",
+			"description": "Set up your Mac dev environment in one command. Installs Homebrew packages, apps, shell config, dotfiles, and macOS preferences. Snapshot your setup and share it with your team.",
+			"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+			"license": "https://github.com/openbootdotdev/openboot/blob/main/LICENSE",
+			"codeRepository": "https://github.com/openbootdotdev/openboot",
+			"publisher": {
+				"@type": "Organization",
+				"name": "OpenBoot",
+				"url": "https://openboot.dev"
+			}
 		}
-	})}</script>
+	</script>
 </svelte:head>
 
 <div class="page-wrapper">
@@ -112,12 +122,20 @@
 					<div class="install-command enter" style="animation-delay:0.13s">
 						<span class="install-prompt">$</span>
 						<code>curl -fsSL openboot.dev/install.sh | bash</code>
-						<button class="copy-btn" class:copied={copied === 'main'} aria-label="Copy install command" onclick={() => copyCommand('curl -fsSL openboot.dev/install.sh | bash', 'main')}>
+						<button
+							class="copy-btn"
+							class:copied={copied === 'main'}
+							aria-label="Copy install command"
+							onclick={() => copyCommand('curl -fsSL openboot.dev/install.sh | bash', 'main')}
+						>
 							<span>{copied === 'main' ? '✓ copied' : '⧉ copy'}</span>
 						</button>
 					</div>
 					<p class="install-alt enter" style="animation-delay:0.21s">
 						Have Homebrew? <code>brew install openbootdotdev/tap/openboot</code>
+						<a class="quick-start-link" href={resolve('/docs/[slug]', { slug: 'quick-start' })}
+							>Read the Quick Start guide</a
+						>
 					</p>
 				</div>
 
@@ -177,7 +195,10 @@
 							<!-- SCREEN C: installation complete -->
 							<div class="t-screen t-screen-c">
 								<div class="t-head">=== Installation Complete! ===</div>
-								<div class="t-mt14"><span class="t-accent">✓</span> <span class="t-accent">OpenBoot has successfully configured your Mac.</span></div>
+								<div class="t-mt14">
+									<span class="t-accent">✓</span>
+									<span class="t-accent">OpenBoot has successfully configured your Mac.</span>
+								</div>
 								<div class="t-mt15 t-strong">What was installed:</div>
 								<div class="t-muted t-pl16">– Git configured with your identity</div>
 								<div class="t-muted t-pl16">– <span class="t-strong">29</span> CLI packages</div>
@@ -185,7 +206,9 @@
 								<div class="t-muted t-pl16">– <span class="t-strong">5</span> npm global packages</div>
 								<div class="t-mt15 t-strong">Next steps:</div>
 								<div class="t-muted t-pl16">– Restart your terminal to apply changes</div>
-								<div class="t-muted t-pl16">– Run <span class="t-amber">'brew doctor'</span> to verify Homebrew health</div>
+								<div class="t-muted t-pl16">
+									– Run <span class="t-amber">'brew doctor'</span> to verify Homebrew health
+								</div>
 								<div class="t-mt14"><span class="t-accent">$</span> <span class="t-caret"></span></div>
 							</div>
 						</div>
@@ -228,7 +251,9 @@
 								<div class="cc-fingerprint" aria-hidden="true">
 									<PackageFingerprint counts={c.counts} seed={c.slug} />
 								</div>
-								<code class="cc-cmd"><span class="accent">$</span> curl -fsSL openboot.dev/{c.username}/{c.slug} | bash</code>
+								<code class="cc-cmd"
+									><span class="accent">$</span> curl -fsSL openboot.dev/{c.username}/{c.slug} | bash</code
+								>
 							</a>
 						{/each}
 					</div>
@@ -240,7 +265,8 @@
 	<footer>
 		<div class="container footer-inner">
 			<p class="foot-tagline">
-				<span class="accent">openboot</span> $ <span class="foot-tagline-text">set up your Mac the way it should be</span>
+				<span class="accent">openboot</span> $
+				<span class="foot-tagline-text">set up your Mac the way it should be</span>
 			</p>
 			<p class="footer-legal">Open source, zero telemetry · MIT · © 2026</p>
 		</div>
@@ -280,8 +306,7 @@
 		z-index: -1;
 		pointer-events: none;
 		background-image:
-			linear-gradient(var(--border) 1px, transparent 1px),
-			linear-gradient(90deg, var(--border) 1px, transparent 1px);
+			linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
 		background-size: 46px 46px;
 		-webkit-mask-image: radial-gradient(ellipse 70% 60% at 28% 40%, #000 0%, transparent 70%);
 		mask-image: radial-gradient(ellipse 70% 60% at 28% 40%, #000 0%, transparent 70%);
@@ -378,6 +403,15 @@
 		color: var(--text-secondary);
 	}
 
+	.quick-start-link {
+		display: block;
+		width: fit-content;
+		margin-top: 8px;
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
 	/* ---------- terminal ---------- */
 	.hero-visual {
 		position: relative;
@@ -430,9 +464,15 @@
 		opacity: 0.9;
 	}
 
-	.dot-red { background: #d4655c; }
-	.dot-yellow { background: #c9a14e; }
-	.dot-green { background: #4ec98a; }
+	.dot-red {
+		background: #d4655c;
+	}
+	.dot-yellow {
+		background: #c9a14e;
+	}
+	.dot-green {
+		background: #4ec98a;
+	}
 
 	.terminal-title {
 		margin: 0 auto;
@@ -478,21 +518,39 @@
 		animation: ob-scrC 15s ease infinite;
 	}
 
-	.t-accent { color: var(--accent); }
-	.t-muted { color: var(--text-muted); }
-	.t-strong { color: var(--text-primary); }
-	.t-amber { color: var(--amber); }
+	.t-accent {
+		color: var(--accent);
+	}
+	.t-muted {
+		color: var(--text-muted);
+	}
+	.t-strong {
+		color: var(--text-primary);
+	}
+	.t-amber {
+		color: var(--amber);
+	}
 
 	.t-head {
 		color: var(--accent);
 		font-weight: 600;
 	}
 
-	.t-mt10 { margin-top: 10px; }
-	.t-mt13 { margin-top: 13px; }
-	.t-mt14 { margin-top: 14px; }
-	.t-mt15 { margin-top: 15px; }
-	.t-pl16 { padding-left: 16px; }
+	.t-mt10 {
+		margin-top: 10px;
+	}
+	.t-mt13 {
+		margin-top: 13px;
+	}
+	.t-mt14 {
+		margin-top: 14px;
+	}
+	.t-mt15 {
+		margin-top: 15px;
+	}
+	.t-pl16 {
+		padding-left: 16px;
+	}
 
 	.t-caret {
 		display: inline-block;
@@ -514,7 +572,9 @@
 		white-space: nowrap;
 	}
 
-	.tui-tab { color: var(--text-muted); }
+	.tui-tab {
+		color: var(--text-muted);
+	}
 
 	.tui-tab.active {
 		color: var(--accent);
@@ -530,7 +590,9 @@
 		font-size: 0.68rem;
 	}
 
-	.tui-list { padding: 9px 14px 4px; }
+	.tui-list {
+		padding: 9px 14px 4px;
+	}
 
 	.tui-row {
 		position: relative;
@@ -555,7 +617,9 @@
 		color: var(--accent);
 	}
 
-	.tui-check { flex-shrink: 0; }
+	.tui-check {
+		flex-shrink: 0;
+	}
 
 	.tui-name {
 		width: 74px;
@@ -575,35 +639,71 @@
 		font-size: 0.66rem;
 	}
 
-	.tui-sep { color: var(--border-hover); }
+	.tui-sep {
+		color: var(--border-hover);
+	}
 
 	@keyframes ob-blink {
 		0%,
-		49% { opacity: 1; }
+		49% {
+			opacity: 1;
+		}
 		50%,
-		100% { opacity: 0; }
+		100% {
+			opacity: 0;
+		}
 	}
 
 	/* terminal demo screens overlap so it never blanks */
 	@keyframes ob-scrA {
-		0% { opacity: 1; }
-		24% { opacity: 1; }
-		30% { opacity: 0; }
-		91% { opacity: 0; }
-		98% { opacity: 1; }
-		100% { opacity: 1; }
+		0% {
+			opacity: 1;
+		}
+		24% {
+			opacity: 1;
+		}
+		30% {
+			opacity: 0;
+		}
+		91% {
+			opacity: 0;
+		}
+		98% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 1;
+		}
 	}
 
 	@keyframes ob-scrB {
-		0%, 24% { opacity: 0; }
-		30%, 57% { opacity: 1; }
-		63%, 100% { opacity: 0; }
+		0%,
+		24% {
+			opacity: 0;
+		}
+		30%,
+		57% {
+			opacity: 1;
+		}
+		63%,
+		100% {
+			opacity: 0;
+		}
 	}
 
 	@keyframes ob-scrC {
-		0%, 57% { opacity: 0; }
-		63%, 90% { opacity: 1; }
-		97%, 100% { opacity: 0; }
+		0%,
+		57% {
+			opacity: 0;
+		}
+		63%,
+		90% {
+			opacity: 1;
+		}
+		97%,
+		100% {
+			opacity: 0;
+		}
 	}
 
 	/* entrance + scroll reveal */

@@ -97,6 +97,7 @@ See [For Teams](/docs/teams) for more.
 
 ## Next steps
 
+- [Set Up a New Mac for Development](/docs/new-mac-developer-setup) — a checklist for a fresh Mac or a migration
 - [Presets](/docs/presets) — what's in `minimal`, `developer`, and `full`
 - [Custom Configs](/docs/custom-configs) — build and share your own
 - [CLI Commands](/docs/cli-reference) — the full command surface
