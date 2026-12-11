@@ -17,6 +17,33 @@
 	const slug = $derived(data.slug);
 	const meta = $derived(data.meta);
 	const Component = $derived(data.component);
+	const title = $derived(`${meta?.title ?? 'Docs'} — OpenBoot Docs`);
+	const description = $derived(
+		meta?.description || 'Documentation for OpenBoot — the open-source macOS development environment setup tool.'
+	);
+	const canonical = $derived(`https://openboot.dev/docs/${slug}`);
+	// Script text does not decode HTML entities. Use JSON escapes for characters Svelte escapes in text.
+	const structuredData = $derived(
+		JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'TechArticle',
+			headline: title,
+			description,
+			url: canonical,
+			isPartOf: {
+				'@type': 'CreativeWork',
+				name: 'OpenBoot Documentation',
+				url: 'https://openboot.dev/docs'
+			},
+			publisher: {
+				'@type': 'Organization',
+				name: 'OpenBoot',
+				url: 'https://openboot.dev'
+			}
+		})
+			.replaceAll('&', '\\u0026')
+			.replaceAll('<', '\\u003c')
+	);
 
 	const currentIndex = $derived(allDocs.findIndex((d) => d.slug === slug));
 	const prev = $derived(currentIndex > 0 ? allDocs[currentIndex - 1] : null);
@@ -24,37 +51,19 @@
 </script>
 
 <svelte:head>
-	<title>{meta?.title ?? 'Docs'} — OpenBoot Docs</title>
-	<meta
-		name="description"
-		content={meta?.description || 'Documentation for OpenBoot — the open-source macOS development environment setup tool.'}
-	/>
-	<meta property="og:title" content="{meta?.title ?? 'Docs'} — OpenBoot Docs" />
-	<meta property="og:description" content={meta?.description || 'Documentation for OpenBoot — the open-source macOS development environment setup tool.'} />
-	<meta property="og:url" content="https://openboot.dev/docs/{slug}" />
+	<title>{title}</title>
+	<meta name="description" content={description} />
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={description} />
+	<meta property="og:url" content={canonical} />
 	<meta property="og:type" content="article" />
-	<link rel="canonical" href="https://openboot.dev/docs/{slug}" />
-	<script type="application/ld+json">{JSON.stringify({
-		"@context": "https://schema.org",
-		"@type": "TechArticle",
-		"headline": `${meta?.title ?? 'Docs'} — OpenBoot Docs`,
-		"description": meta?.description || 'Documentation for OpenBoot — the open-source macOS development environment setup tool.',
-		"url": `https://openboot.dev/docs/${slug}`,
-		"isPartOf": {
-			"@type": "TechArticle",
-			"name": "OpenBoot Documentation",
-			"url": "https://openboot.dev/docs"
-		},
-		"publisher": {
-			"@type": "Organization",
-			"name": "OpenBoot",
-			"url": "https://openboot.dev"
-		}
-	})}</script>
+	<link rel="canonical" href={canonical} />
+	<svelte:element this={'script'} type="application/ld+json">{structuredData}</svelte:element>
 </svelte:head>
 
 <p class="docs-breadcrumb">
-	<span class="accent">&gt;</span> docs{#if meta?.group} / {meta.group.toLowerCase()}{/if}
+	<span class="accent">&gt;</span> docs{#if meta?.group}
+		/ {meta.group.toLowerCase()}{/if}
 </p>
 
 <article class="prose">
@@ -121,7 +130,9 @@
 		text-decoration: none;
 	}
 
-	.nav-next { text-align: right; }
+	.nav-next {
+		text-align: right;
+	}
 
 	.nav-label {
 		display: block;
@@ -135,12 +146,20 @@
 		margin-top: 4px;
 	}
 
-	.nav-prev .nav-title { color: var(--text-primary); }
-	.nav-next .nav-title { color: var(--accent); }
+	.nav-prev .nav-title {
+		color: var(--text-primary);
+	}
+	.nav-next .nav-title {
+		color: var(--accent);
+	}
 
-	.nav-spacer { flex: 1; }
+	.nav-spacer {
+		flex: 1;
+	}
 
 	@media (max-width: 600px) {
-		.docs-nav-footer { flex-direction: column; }
+		.docs-nav-footer {
+			flex-direction: column;
+		}
 	}
 </style>
