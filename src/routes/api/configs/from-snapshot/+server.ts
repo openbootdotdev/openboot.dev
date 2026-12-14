@@ -50,7 +50,7 @@ export const POST: RequestHandler = async ({ platform, cookies, request }) => {
 	if (!snapshot) return json({ error: 'Snapshot is required' }, { status: 400 });
 
 	const validVisibilities = ['public', 'unlisted', 'private'];
-	const validVisibility = validVisibilities.includes(visibility) ? visibility : 'unlisted';
+	const validVisibility = validVisibilities.includes(visibility) ? visibility : null;
 
 	// Post-parse size check as a fallback (Content-Length can be spoofed or absent).
 	const snapshotSize = JSON.stringify(snapshot).length;
@@ -112,7 +112,9 @@ export const POST: RequestHandler = async ({ platform, cookies, request }) => {
 			config_slug,
 			JSON.stringify(snapshot),
 			JSON.stringify(packages),
-			validVisibility,
+			// Old clients send an empty value. New clients also send the last known
+			// value for older servers, but want concurrent dashboard edits preserved.
+			body.preserve_visibility === true ? null : validVisibility,
 			cleanMessage
 		);
 
@@ -174,7 +176,7 @@ export const POST: RequestHandler = async ({ platform, cookies, request }) => {
 			base_preset,
 			packages: JSON.stringify(packages),
 			snapshot: JSON.stringify(snapshot),
-			visibility: validVisibility
+			visibility: validVisibility ?? 'unlisted'
 		});
 	} catch (e) {
 		console.error('POST /api/configs/from-snapshot error:', e);

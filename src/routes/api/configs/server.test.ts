@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { env } from 'cloudflare:test';
 import { GET, POST } from './+server';
-import { POST as POST_SNAPSHOT } from './from-snapshot/+server';
+import { POST as POST_SNAPSHOT, PUT as PUT_SNAPSHOT } from './from-snapshot/+server';
 import { resetDb, seed, strip } from '$lib/test/seed';
 import { call } from '$lib/test/call';
 import { mockUser, mockConfig, mockPublicConfig, mockPrivateConfig, mockApiToken } from '$lib/test/fixtures';
@@ -272,6 +272,37 @@ describe('POST /api/configs', () => {
 	});
 });
 
+describe('snapshot visibility', () => {
+	it.each([
+		['public', { visibility: '' }, 'public'],
+		['unlisted', { visibility: '' }, 'unlisted'],
+		['private', { visibility: '' }, 'private'],
+		['private', {}, 'private'],
+		['private', { visibility: 'unknown' }, 'private'],
+		['private', { visibility: 'public', preserve_visibility: true }, 'private'],
+		['public', { visibility: 'private' }, 'private']
+	] as const)('updates %s with %j to %s', async (visibility, fields, expected) => {
+		await seed(db, {
+			users: [userRow()],
+			configs: [{ ...mockConfig, visibility }],
+			api_tokens: [mockApiToken]
+		});
+		const response = await call(PUT_SNAPSHOT, {
+			url: `${baseUrl}/from-snapshot`,
+			method: 'PUT',
+			token: mockApiToken.token,
+			body: {
+				name: mockConfig.name,
+				config_slug: mockConfig.slug,
+				snapshot: { packages: { formulae: ['git'] } },
+				...fields
+			}
+		});
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({ visibility: expected });
+	});
+});
+
 describe('snapshot source normalization', () => {
 	it('imports legacy qualified tap packages as software and preserves standalone sources', async () => {
 		await seed(db, { users: [userRow()], api_tokens: [mockApiToken] });
@@ -293,6 +324,7 @@ describe('snapshot source normalization', () => {
 		});
 		expect(response.status).toBe(201);
 		const data = (await response.json()) as { packages: { name: string; type: string }[] };
+		expect(data).toMatchObject({ visibility: 'unlisted' });
 		expect(data.packages).toEqual([
 			{ name: 'git', type: 'formula' },
 			{ name: 'oven-sh/bun/bun', type: 'formula' },
