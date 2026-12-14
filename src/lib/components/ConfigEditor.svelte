@@ -474,7 +474,7 @@
 						{togglePackage}
 						onPresetChange={handlePresetChange}
 					/>
-					<DesktopApps apps={unmanagedApps} />
+					<DesktopApps apps={unmanagedApps} onChange={(apps) => (unmanagedApps = apps)} />
 				</section>
 
 				<!-- SYSTEM -->
