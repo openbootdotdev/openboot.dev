@@ -12,6 +12,7 @@ export interface SnapshotMacOSPref {
 
 export interface ConfigSnapshot {
 	packages?: SnapshotPackages;
+	unmanaged_apps?: { name: string; bundle_id?: string }[] | null;
 	macos_prefs?: SnapshotMacOSPref[] | null;
 	shell?: {
 		default?: string;
