@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DesktopApps from './DesktopApps.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { normalizePackages, resolvePackages, type PackageInput } from '$lib/packages';
@@ -388,6 +389,8 @@
 					</div>
 				</section>
 			{/if}
+
+			<DesktopApps apps={snapshot.unmanaged_apps} />
 
 			{#if config.custom_script}
 				<section class="pkg-section">

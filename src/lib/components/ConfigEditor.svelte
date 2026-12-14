@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DesktopApps from './DesktopApps.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -69,6 +70,7 @@
 		desc: string;
 		host?: string;
 	}
+	let unmanagedApps = $state<ConfigSnapshot['unmanaged_apps']>();
 	let macosPrefs = $state<MacOSPref[]>([]);
 
 	const scriptPlaceholder =
@@ -79,6 +81,7 @@
 			formData,
 			packages: [...selectedPackages.entries()].sort(),
 			packageDescs: [...packageDescs.entries()].sort(),
+			unmanagedApps,
 			macosPrefs
 		});
 	}
@@ -186,6 +189,7 @@
 					} else {
 						initPackagesForPreset(formData.base_preset);
 					}
+					unmanagedApps = data.snapshot?.unmanaged_apps;
 					if (data.snapshot?.macos_prefs) macosPrefs = mapPrefs(data.snapshot.macos_prefs);
 				} catch {
 					initPackagesForPreset('developer');
@@ -209,6 +213,7 @@
 					custom_script: config.custom_script || '',
 					dotfiles_repo: config.dotfiles_repo || ''
 				};
+				unmanagedApps = config.snapshot?.unmanaged_apps;
 				macosPrefs = Array.isArray(config.snapshot?.macos_prefs) ? mapPrefs(config.snapshot.macos_prefs) : [];
 				const savedPkgs = config.packages || [];
 				if (Array.isArray(config.packages)) {
@@ -238,8 +243,8 @@
 	function buildPayload() {
 		const existingSnapshot = editingConfig?.snapshot || null;
 		const updatedSnapshot =
-			existingSnapshot !== null || macosPrefs.length > 0
-				? { ...(existingSnapshot || {}), macos_prefs: macosPrefs }
+			existingSnapshot !== null || macosPrefs.length > 0 || unmanagedApps?.length
+				? { ...(existingSnapshot || {}), unmanaged_apps: unmanagedApps, macos_prefs: macosPrefs }
 				: null;
 		const packages = normalizePackages(
 			Array.from(selectedPackages.entries()).map(([key, type]) => {
@@ -275,6 +280,7 @@
 		}
 		selectedPackages = newMap;
 		packageDescs = newDescs;
+		unmanagedApps = parsed.snapshot?.unmanaged_apps;
 		macosPrefs = Array.isArray(parsed.snapshot?.macos_prefs) ? mapPrefs(parsed.snapshot.macos_prefs) : [];
 	}
 
@@ -468,6 +474,7 @@
 						{togglePackage}
 						onPresetChange={handlePresetChange}
 					/>
+					<DesktopApps apps={unmanagedApps} />
 				</section>
 
 				<!-- SYSTEM -->
