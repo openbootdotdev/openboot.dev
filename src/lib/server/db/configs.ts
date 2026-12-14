@@ -573,7 +573,7 @@ export async function updateConfigFromSnapshot(
 	slug: string,
 	snapshot: string,
 	packages: string,
-	visibility: string,
+	visibility: string | null,
 	message: string | null = null
 ): Promise<void> {
 	// Save the current packages as a revision before overwriting.
@@ -588,7 +588,7 @@ export async function updateConfigFromSnapshot(
 
 	await db
 		.prepare(
-			`UPDATE configs SET snapshot = ?, snapshot_at = datetime('now'), packages = ?, visibility = ?, updated_at = datetime('now') WHERE user_id = ? AND slug = ?`
+			`UPDATE configs SET snapshot = ?, snapshot_at = datetime('now'), packages = ?, visibility = COALESCE(?, visibility), updated_at = datetime('now') WHERE user_id = ? AND slug = ?`
 		)
 		.bind(snapshot, packages, visibility, userId, slug)
 		.run();
