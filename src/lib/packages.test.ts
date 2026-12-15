@@ -3,6 +3,7 @@ import {
 	getHomebrewTap,
 	isTapName,
 	normalizePackages,
+	preserveEssentialFlags,
 	resolvePackages,
 	syncSnapshotTaps,
 	type SnapshotPackages
@@ -128,6 +129,56 @@ describe('Homebrew package sources', () => {
 		expect(resolvePackages(software.filter((pkg) => pkg.name !== 'example/tools/cli')).taps).toEqual([]);
 		expect(resolvePackages(normalizePackages([{ name: 'example/tools', type: 'tap' }])).taps).toEqual([
 			{ name: 'example/tools', explicit: true, requiredBy: [] }
+		]);
+	});
+});
+
+describe('essential package flags', () => {
+	it('preserves essential=true for software packages and omits false or tap flags', () => {
+		expect(
+			normalizePackages([
+				{ name: 'git', type: 'formula', essential: true },
+				{ name: 'ripgrep', type: 'formula', essential: false },
+				{ name: 'visual-studio-code', type: 'cask', essential: true },
+				{ name: 'typescript', type: 'npm', essential: true },
+				{ name: 'oven-sh/bun', type: 'tap', essential: true }
+			])
+		).toEqual([
+			{ name: 'git', type: 'formula', essential: true },
+			{ name: 'ripgrep', type: 'formula' },
+			{ name: 'visual-studio-code', type: 'cask', essential: true },
+			{ name: 'typescript', type: 'npm', essential: true },
+			{ name: 'oven-sh/bun', type: 'tap' }
+		]);
+	});
+
+	it('merges essential=true across duplicate package entries', () => {
+		expect(
+			normalizePackages([
+				{ name: 'git', type: 'formula', essential: true },
+				{ name: 'git', type: 'formula', desc: 'Version control' }
+			])
+		).toEqual([{ name: 'git', type: 'formula', desc: 'Version control', essential: true }]);
+	});
+
+	it('retains existing essential flags across snapshot updates', () => {
+		const updated = normalizePackages([
+			{ name: 'git', type: 'formula' },
+			{ name: 'node', type: 'formula' },
+			{ name: 'visual-studio-code', type: 'cask' },
+			{ name: 'oven-sh/bun', type: 'tap' }
+		]);
+		const existing = [
+			{ name: 'git', type: 'formula', essential: true },
+			{ name: 'visual-studio-code', type: 'cask', essential: true },
+			{ name: 'removed-pkg', type: 'formula', essential: true }
+		];
+
+		expect(preserveEssentialFlags(updated, existing)).toEqual([
+			{ name: 'git', type: 'formula', essential: true },
+			{ name: 'node', type: 'formula' },
+			{ name: 'visual-studio-code', type: 'cask', essential: true },
+			{ name: 'oven-sh/bun', type: 'tap' }
 		]);
 	});
 });

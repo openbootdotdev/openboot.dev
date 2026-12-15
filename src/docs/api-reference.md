@@ -122,7 +122,7 @@ POST /api/configs
   "description": "Dev environment",
   "base_preset": "developer",
   "packages": [
-    { "name": "node", "type": "formula" }
+    { "name": "node", "type": "formula", "essential": true }
   ],
   "custom_script": "",
   "dotfiles_repo": "",
@@ -262,7 +262,7 @@ GET /:username/:slug/config
   "slug": "my-setup",
   "name": "My Dev Setup",
   "preset": "developer",
-  "packages": [{ "name": "node", "desc": "JavaScript runtime" }],
+  "packages": [{ "name": "node", "desc": "JavaScript runtime", "essential": true }],
   "casks":    [{ "name": "visual-studio-code", "desc": "Code editor" }],
   "taps":     ["homebrew/cask-fonts"],
   "npm":      [{ "name": "typescript", "desc": "..." }],
@@ -274,7 +274,7 @@ GET /:username/:slug/config
 }
 ```
 
-`post_install` is the `custom_script` split into trimmed non-empty lines.
+`essential` defaults to `false` and is omitted when false. `post_install` is the `custom_script` split into trimmed non-empty lines.
 
 ### Get Install Script
 

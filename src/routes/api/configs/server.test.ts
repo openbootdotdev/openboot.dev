@@ -353,3 +353,52 @@ describe('snapshot-only config creation', () => {
 		]);
 	});
 });
+
+describe('snapshot update essential preservation', () => {
+	it('preserves existing essential flags when updating a config from a snapshot', async () => {
+		await seed(db, {
+			users: [userRow()],
+			configs: [
+				{
+					...mockConfig,
+					packages: JSON.stringify([
+						{ name: 'git', type: 'formula', essential: true },
+						{ name: 'visual-studio-code', type: 'cask', essential: true },
+						{ name: 'old-tool', type: 'formula', essential: true }
+					])
+				}
+			],
+			api_tokens: [mockApiToken]
+		});
+
+		const response = await call(PUT_SNAPSHOT, {
+			url: `${baseUrl}/from-snapshot`,
+			method: 'PUT',
+			token: mockApiToken.token,
+			body: {
+				name: mockConfig.name,
+				config_slug: mockConfig.slug,
+				snapshot: {
+					packages: {
+						formulae: ['git', 'ripgrep'],
+						casks: ['visual-studio-code', 'slack'],
+						npm: ['typescript'],
+						taps: []
+					}
+				}
+			}
+		});
+
+		expect(response.status).toBe(200);
+		const data = (await response.json()) as {
+			packages: { name: string; type: string; essential?: boolean }[];
+		};
+		expect(data.packages).toEqual([
+			{ name: 'git', type: 'formula', essential: true },
+			{ name: 'ripgrep', type: 'formula' },
+			{ name: 'visual-studio-code', type: 'cask', essential: true },
+			{ name: 'slack', type: 'cask' },
+			{ name: 'typescript', type: 'npm' }
+		]);
+	});
+});

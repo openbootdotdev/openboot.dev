@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { SvelteMap } from 'svelte/reactivity';
+	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import { auth } from '$lib/stores/auth';
 	import PackageManager from './PackageManager.svelte';
 	import MacOSPreferencesEditor from './MacOSPreferencesEditor.svelte';
@@ -57,6 +57,7 @@
 
 	let selectedPackages = $state.raw(new SvelteMap<string, string>());
 	let packageDescs = $state.raw(new SvelteMap<string, string>());
+	let essentialPackages = $state.raw(new SvelteSet<string>());
 
 	function pkgKey(name: string, type: string): string {
 		return `${type}:${name}`;
@@ -81,6 +82,7 @@
 			formData,
 			packages: [...selectedPackages.entries()].sort(),
 			packageDescs: [...packageDescs.entries()].sort(),
+			essentialPackages: [...essentialPackages].sort(),
 			unmanagedApps,
 			macosPrefs
 		});
@@ -89,12 +91,28 @@
 	const selectedGroups = $derived(
 		resolvePackages(
 			normalizePackages(
-				Array.from(selectedPackages.entries()).map(([key, type]) => ({ name: key.slice(type.length + 1), type }))
+				Array.from(selectedPackages.entries()).map(([key, type]) => ({
+					name: key.slice(type.length + 1),
+					type,
+					...(essentialPackages.has(key) ? { essential: true } : {})
+				}))
 			)
 		)
 	);
 	const softwareCount = $derived(
 		selectedGroups.formulae.length + selectedGroups.casks.length + selectedGroups.npm.length
+	);
+	const essentialCount = $derived(
+		selectedGroups.formulae.filter((pkg) => pkg.essential).length +
+			selectedGroups.casks.filter((pkg) => pkg.essential).length +
+			selectedGroups.npm.filter((pkg) => pkg.essential).length
+	);
+	const stackSummary = $derived(
+		[
+			`${softwareCount} packages`,
+			...(essentialCount > 0 ? [`${essentialCount} essential`] : []),
+			...(selectedGroups.taps.length > 0 ? [`${selectedGroups.taps.length} taps`] : [])
+		].join(' · ')
 	);
 
 	const dirty = $derived(initialSnapshot !== '' && captureSnapshot() !== initialSnapshot);
@@ -108,6 +126,7 @@
 		for (const pkg of p.cask) newMap.set(pkgKey(pkg, 'cask'), 'cask');
 		if (p.npm) for (const pkg of p.npm) newMap.set(pkgKey(pkg, 'npm'), 'npm');
 		selectedPackages = newMap;
+		essentialPackages = new SvelteSet();
 	}
 
 	function handlePresetChange(preset: string) {
@@ -115,6 +134,7 @@
 		if (preset === 'scratch') {
 			selectedPackages = new SvelteMap();
 			packageDescs = new SvelteMap();
+			essentialPackages = new SvelteSet();
 		} else {
 			initPackagesForPreset(preset);
 		}
@@ -125,9 +145,31 @@
 		if (selectedPackages.has(key)) {
 			selectedPackages.delete(key);
 			packageDescs.delete(key);
+			essentialPackages.delete(key);
 		} else {
 			selectedPackages.set(key, type);
 			if (desc) packageDescs.set(key, desc);
+		}
+	}
+
+	function toggleEssential(name: string, type: string) {
+		if (type === 'tap') return;
+		const key = pkgKey(name, type);
+		if (!selectedPackages.has(key)) return;
+		if (essentialPackages.has(key)) {
+			essentialPackages.delete(key);
+		} else {
+			essentialPackages.add(key);
+		}
+	}
+
+	function setEssentialBatch(items: ReadonlyArray<{ name: string; type: string }>, essential: boolean) {
+		for (const item of items) {
+			if (item.type === 'tap') continue;
+			const key = pkgKey(item.name, item.type);
+			if (!selectedPackages.has(key)) continue;
+			if (essential) essentialPackages.add(key);
+			else essentialPackages.delete(key);
 		}
 	}
 
@@ -178,14 +220,17 @@
 					if (data.packages?.length) {
 						const map = new SvelteMap<string, string>();
 						const descs = new SvelteMap<string, string>();
+						const essentials = new SvelteSet<string>();
 						for (const pkg of normalizePackages(data.packages, data.snapshot?.packages)) {
 							const t = pkg.type || 'formula';
 							const k = pkgKey(pkg.name, t);
 							map.set(k, t);
 							if (pkg.desc) descs.set(k, pkg.desc);
+							if (pkg.essential && t !== 'tap') essentials.add(k);
 						}
 						selectedPackages = map;
 						packageDescs = descs;
+						essentialPackages = essentials;
 					} else {
 						initPackagesForPreset(formData.base_preset);
 					}
@@ -219,14 +264,17 @@
 				if (Array.isArray(config.packages)) {
 					const newMap = new SvelteMap<string, string>();
 					const newDescs = new SvelteMap<string, string>();
+					const newEssentials = new SvelteSet<string>();
 					for (const pkg of normalizePackages(savedPkgs, config.snapshot?.packages)) {
 						const t = pkg.type || 'formula';
 						const k = pkgKey(pkg.name, t);
 						newMap.set(k, t);
 						if (pkg.desc) newDescs.set(k, pkg.desc);
+						if (pkg.essential && t !== 'tap') newEssentials.add(k);
 					}
 					selectedPackages = newMap;
 					packageDescs = newDescs;
+					essentialPackages = newEssentials;
 				} else {
 					initPackagesForPreset(config.base_preset);
 				}
@@ -249,7 +297,12 @@
 		const packages = normalizePackages(
 			Array.from(selectedPackages.entries()).map(([key, type]) => {
 				const name = key.slice(type.length + 1);
-				return { name, type, desc: packageDescs.get(key) || '' };
+				return {
+					name,
+					type,
+					desc: packageDescs.get(key) || '',
+					...(essentialPackages.has(key) && type !== 'tap' ? { essential: true } : {})
+				};
 			})
 		);
 		return {
@@ -272,14 +325,17 @@
 		};
 		const newMap = new SvelteMap<string, string>();
 		const newDescs = new SvelteMap<string, string>();
+		const newEssentials = new SvelteSet<string>();
 		for (const pkg of normalizePackages(parsed.packages || [], parsed.snapshot?.packages, false)) {
 			const t = pkg.type || 'formula';
 			const k = pkgKey(pkg.name, t);
 			newMap.set(k, t);
 			if (pkg.desc) newDescs.set(k, pkg.desc);
+			if (pkg.essential && t !== 'tap') newEssentials.add(k);
 		}
 		selectedPackages = newMap;
 		packageDescs = newDescs;
+		essentialPackages = newEssentials;
 		unmanagedApps = parsed.snapshot?.unmanaged_apps;
 		macosPrefs = Array.isArray(parsed.snapshot?.macos_prefs) ? mapPrefs(parsed.snapshot.macos_prefs) : [];
 	}
@@ -463,15 +519,15 @@
 				<section>
 					<div class="eyebrow-row">
 						<p class="eyebrow"><span class="gt">&gt;</span> STACK</p>
-						<span class="eyebrow-count"
-							>{softwareCount} packages{#if selectedGroups.taps.length > 0}
-								· {selectedGroups.taps.length} taps{/if}</span
-						>
+						<span class="eyebrow-count">{stackSummary}</span>
 					</div>
 					<PackageManager
 						{selectedPackages}
+						{essentialPackages}
 						basePreset={formData.base_preset}
 						{togglePackage}
+						{toggleEssential}
+						{setEssentialBatch}
 						onPresetChange={handlePresetChange}
 					/>
 					<DesktopApps apps={unmanagedApps} onChange={(apps) => (unmanagedApps = apps)} />

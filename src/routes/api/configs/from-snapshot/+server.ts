@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { normalizePackages } from '$lib/packages';
+import { normalizePackages, preserveEssentialFlags, type PackageInput, type SnapshotPackages } from '$lib/packages';
 import type { RequestHandler } from './$types';
 import { getCurrentUser, slugify, generateId } from '$lib/server/auth';
 import { validatePackages } from '$lib/server/validation';
@@ -104,6 +104,23 @@ export const POST: RequestHandler = async ({ platform, cookies, request }) => {
 			return json({ error: 'Config not found' }, { status: 404 });
 		}
 
+		let existingPackages: PackageInput[];
+		let existingSnapshotPackages: SnapshotPackages | undefined;
+		try {
+			const parsed = JSON.parse(existing.packages || '[]');
+			existingPackages = Array.isArray(parsed) ? parsed : [];
+		} catch {
+			existingPackages = [];
+		}
+		if (existing.snapshot) {
+			try {
+				existingSnapshotPackages = JSON.parse(existing.snapshot)?.packages;
+			} catch {
+				existingSnapshotPackages = undefined;
+			}
+		}
+
+		const mergedPackages = preserveEssentialFlags(packages, existingPackages, existingSnapshotPackages);
 		const cleanMessage = typeof message === 'string' && message.trim() ? message.trim().slice(0, 200) : null;
 
 		await updateConfigFromSnapshot(
@@ -111,7 +128,7 @@ export const POST: RequestHandler = async ({ platform, cookies, request }) => {
 			user.id,
 			config_slug,
 			JSON.stringify(snapshot),
-			JSON.stringify(packages),
+			JSON.stringify(mergedPackages),
 			// Old clients send an empty value. New clients also send the last known
 			// value for older servers, but want concurrent dashboard edits preserved.
 			body.preserve_visibility === true ? null : validVisibility,

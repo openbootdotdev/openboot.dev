@@ -435,4 +435,44 @@ describe('optional package updates', () => {
 		const data = (await read.json()) as { config: { packages: unknown[] } };
 		expect(data.config.packages).toEqual(JSON.parse(mockConfig.packages));
 	});
+
+	it('round-trips essential flags and rejects non-boolean values', async () => {
+		await seed(db, { users: [userRow()], configs: [mockConfig], api_tokens: [mockApiToken] });
+
+		const invalid = await call(
+			PUT,
+			callOpts({
+				method: 'PUT',
+				token: mockApiToken.token,
+				body: { packages: [{ name: 'git', type: 'formula', essential: 'yes' }] }
+			})
+		);
+		expect(invalid.status).toBe(400);
+
+		const saved = await call(
+			PUT,
+			callOpts({
+				method: 'PUT',
+				token: mockApiToken.token,
+				body: {
+					packages: [
+						{ name: 'git', type: 'formula', essential: true },
+						{ name: 'curl', type: 'formula', essential: false },
+						{ name: 'visual-studio-code', type: 'cask', essential: true }
+					]
+				}
+			})
+		);
+		expect(saved.status).toBe(200);
+
+		const read = await call(GET, callOpts({ token: mockApiToken.token }));
+		const data = (await read.json()) as {
+			config: { packages: { name: string; type: string; essential?: boolean }[] };
+		};
+		expect(data.config.packages).toEqual([
+			{ name: 'git', type: 'formula', essential: true },
+			{ name: 'curl', type: 'formula' },
+			{ name: 'visual-studio-code', type: 'cask', essential: true }
+		]);
+	});
 });

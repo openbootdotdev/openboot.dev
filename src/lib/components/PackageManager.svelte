@@ -8,13 +8,19 @@
 
 	const {
 		selectedPackages,
+		essentialPackages = new Set<string>(),
 		basePreset,
 		togglePackage,
+		toggleEssential = () => {},
+		setEssentialBatch = () => {},
 		onPresetChange
 	}: {
 		selectedPackages: Map<string, string>;
+		essentialPackages?: ReadonlySet<string>;
 		basePreset: string;
 		togglePackage: (name: string, type: string, desc?: string) => void;
+		toggleEssential?: (name: string, type: string) => void;
+		setEssentialBatch?: (items: ReadonlyArray<{ name: string; type: string }>, essential: boolean) => void;
 		onPresetChange: (preset: string) => void;
 	} = $props();
 
@@ -50,6 +56,65 @@
 	);
 	const packageList = $derived(selectedList.filter((pkg) => pkg.type !== 'tap'));
 	const taps = $derived(resolvePackages(selectedList).taps);
+
+	type StatusFilter = 'all' | 'essential' | 'optional';
+	type TypeFilter = 'all' | 'formula' | 'cask' | 'npm';
+
+	let statusFilter = $state<StatusFilter>('all');
+	let typeFilter = $state<TypeFilter>('all');
+
+	const essentialCount = $derived(
+		packageList.filter((pkg) => essentialPackages.has(pkgKey(pkg.name, pkg.type))).length
+	);
+	const optionalCount = $derived(packageList.length - essentialCount);
+
+	const availableTypes = $derived(
+		(
+			[
+				{ type: 'formula' as const, label: 'Formulae' },
+				{ type: 'cask' as const, label: 'Casks' },
+				{ type: 'npm' as const, label: 'NPM' }
+			] as const
+		)
+			.map((entry) => ({
+				...entry,
+				count: packageList.filter((pkg) => pkg.type === entry.type).length
+			}))
+			.filter((entry) => entry.count > 0)
+	);
+
+	const effectiveTypeFilter = $derived<TypeFilter>(
+		typeFilter !== 'all' && availableTypes.some((t) => t.type === typeFilter) ? typeFilter : 'all'
+	);
+
+	const filteredPackages = $derived(
+		packageList.filter((pkg) => {
+			if (effectiveTypeFilter !== 'all' && pkg.type !== effectiveTypeFilter) return false;
+			const isEssential = essentialPackages.has(pkgKey(pkg.name, pkg.type));
+			if (statusFilter === 'essential') return isEssential;
+			if (statusFilter === 'optional') return !isEssential;
+			return true;
+		})
+	);
+
+	const visibleUnstarred = $derived(
+		filteredPackages.filter((pkg) => !essentialPackages.has(pkgKey(pkg.name, pkg.type)))
+	);
+	const visibleStarred = $derived(filteredPackages.filter((pkg) => essentialPackages.has(pkgKey(pkg.name, pkg.type))));
+
+	const batchScopeLabel = $derived.by(() => {
+		if (effectiveTypeFilter === 'formula') return 'formulae';
+		if (effectiveTypeFilter === 'cask') return 'casks';
+		if (effectiveTypeFilter === 'npm') return 'npm';
+		if (statusFilter === 'optional') return 'optional';
+		if (statusFilter === 'essential') return 'essential';
+		return 'all';
+	});
+
+	function resetFilters() {
+		statusFilter = 'all';
+		typeFilter = 'all';
+	}
 	let tapName = $state('');
 	let tapError = $state('');
 
@@ -139,16 +204,140 @@
 		{/each}
 	</div>
 
-	<div class="field-label field-label-spaced">Packages</div>
+	<div class="pkg-header">
+		<div class="field-label field-label-inline">Packages</div>
+		{#if packageList.length > 0}
+			<span class="pkg-hint">
+				{#if essentialCount > 0}
+					<span class="pkg-hint-star">★</span> {essentialCount} of {packageList.length} essential
+				{:else}
+					Star essentials for Quick Setup
+				{/if}
+			</span>
+		{/if}
+	</div>
+
+	{#if packageList.length > 0}
+		<div class="pkg-toolbar">
+			<div class="filter-group" role="group" aria-label="Filter packages by essential status">
+				<button
+					type="button"
+					class="filter-pill"
+					class:active={statusFilter === 'all'}
+					aria-pressed={statusFilter === 'all'}
+					onclick={() => (statusFilter = 'all')}
+				>
+					All <span class="pill-count">{packageList.length}</span>
+				</button>
+				<button
+					type="button"
+					class="filter-pill"
+					class:active={statusFilter === 'essential'}
+					aria-pressed={statusFilter === 'essential'}
+					onclick={() => (statusFilter = 'essential')}
+				>
+					<span class="pill-star" aria-hidden="true">★</span> Essential
+					<span class="pill-count">{essentialCount}</span>
+				</button>
+				<button
+					type="button"
+					class="filter-pill"
+					class:active={statusFilter === 'optional'}
+					aria-pressed={statusFilter === 'optional'}
+					onclick={() => (statusFilter = 'optional')}
+				>
+					Optional <span class="pill-count">{optionalCount}</span>
+				</button>
+			</div>
+
+			{#if availableTypes.length > 1}
+				<div class="filter-group" role="group" aria-label="Filter packages by type">
+					{#each availableTypes as item (item.type)}
+						<button
+							type="button"
+							class="filter-pill"
+							class:active={effectiveTypeFilter === item.type}
+							aria-pressed={effectiveTypeFilter === item.type}
+							onclick={() => (typeFilter = effectiveTypeFilter === item.type ? 'all' : item.type)}
+						>
+							<span class="chip-dot" style="background:{dotColor(item.type)};"></span>
+							{item.label}
+							<span class="pill-count">{item.count}</span>
+						</button>
+					{/each}
+				</div>
+			{/if}
+
+			{#if visibleUnstarred.length > 0 || visibleStarred.length > 0}
+				<div class="batch-actions">
+					{#if visibleUnstarred.length > 0}
+						<button type="button" class="batch-btn" onclick={() => setEssentialBatch(visibleUnstarred, true)}>
+							<span class="batch-star" aria-hidden="true">★</span>
+							{batchScopeLabel === 'all' ? 'Mark all essential' : `Mark ${batchScopeLabel} essential`}
+						</button>
+					{/if}
+					{#if visibleStarred.length > 0}
+						<button type="button" class="batch-btn subtle" onclick={() => setEssentialBatch(visibleStarred, false)}>
+							{batchScopeLabel === 'all' || batchScopeLabel === 'essential'
+								? 'Clear essential'
+								: `Clear ${batchScopeLabel}`}
+						</button>
+					{/if}
+				</div>
+			{/if}
+		</div>
+	{/if}
+
 	<div class="chips">
-		{#each packageList as pk (pk.type + ':' + pk.name)}
-			<span class="chip">
+		{#each filteredPackages as pk (pk.type + ':' + pk.name)}
+			{@const isEssential = essentialPackages.has(pkgKey(pk.name, pk.type))}
+			<span class="chip" class:essential={isEssential}>
+				<button
+					type="button"
+					class="chip-star"
+					class:active={isEssential}
+					aria-pressed={isEssential}
+					aria-label={isEssential ? `Unmark ${pk.name} as essential` : `Mark ${pk.name} as essential`}
+					title={isEssential
+						? 'Essential (Quick Setup) — click to make optional'
+						: 'Optional — click to mark as essential'}
+					onclick={() => toggleEssential(pk.name, pk.type)}
+				>
+					<svg
+						width="12"
+						height="12"
+						viewBox="0 0 24 24"
+						fill={isEssential ? 'currentColor' : 'none'}
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+						><polygon
+							points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+						/></svg
+					>
+				</button>
 				<span class="chip-dot" style="background:{dotColor(pk.type)};"></span>{displayName(pk.name, pk.type)}
-				<button class="chip-x" aria-label="Remove {pk.name}" onclick={() => togglePackage(pk.name, pk.type)}>×</button>
+				<button
+					type="button"
+					class="chip-x"
+					aria-label="Remove {pk.name}"
+					onclick={() => togglePackage(pk.name, pk.type)}>×</button
+				>
 			</span>
 		{/each}
 		{#if packageList.length === 0}
 			<span class="chips-empty">No packages — pick a preset or add one below.</span>
+		{:else if filteredPackages.length === 0}
+			<span class="chips-empty">
+				{#if statusFilter === 'essential'}
+					No essential packages yet — star packages for Quick Setup.
+				{:else}
+					No packages match this filter.
+				{/if}
+				<button type="button" class="chips-reset" onclick={resetFilters}>Show all</button>
+			</span>
 		{/if}
 	</div>
 
@@ -335,8 +524,125 @@
 		margin-bottom: 11px;
 	}
 
-	.field-label-spaced {
+	.pkg-header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		flex-wrap: wrap;
 		margin-top: 22px;
+		margin-bottom: 10px;
+	}
+
+	.field-label-inline {
+		margin-bottom: 0;
+	}
+
+	.pkg-hint {
+		font-size: 0.72rem;
+		color: var(--text-muted);
+	}
+
+	.pkg-hint-star {
+		color: var(--amber);
+	}
+
+	.pkg-toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 12px;
+	}
+
+	.filter-group {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px;
+	}
+
+	.filter-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		padding: 4px 9px;
+		background: var(--bg-tertiary);
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		font-family: inherit;
+		font-size: 0.72rem;
+		color: var(--text-secondary);
+		cursor: pointer;
+		transition:
+			border-color 0.15s ease,
+			color 0.15s ease,
+			background 0.15s ease;
+	}
+
+	.filter-pill:hover {
+		border-color: var(--border-hover);
+		color: var(--text-primary);
+	}
+
+	.filter-pill.active {
+		background: var(--bg-hover);
+		border-color: var(--accent);
+		color: var(--text-primary);
+	}
+
+	.pill-star {
+		color: var(--amber);
+		font-size: 0.7rem;
+		line-height: 1;
+	}
+
+	.pill-count {
+		color: var(--text-muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.batch-actions {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-left: auto;
+		flex-wrap: wrap;
+	}
+
+	.batch-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		padding: 4px 9px;
+		background: none;
+		border: 1px solid var(--border-hover);
+		border-radius: 6px;
+		font-family: inherit;
+		font-size: 0.72rem;
+		color: var(--text-secondary);
+		cursor: pointer;
+		transition:
+			border-color 0.15s ease,
+			color 0.15s ease,
+			background 0.15s ease;
+	}
+
+	.batch-btn:hover {
+		border-color: var(--amber);
+		color: var(--text-primary);
+		background: color-mix(in srgb, var(--amber) 8%, transparent);
+	}
+
+	.batch-btn.subtle:hover {
+		border-color: var(--border-hover);
+		background: var(--bg-tertiary);
+	}
+
+	.batch-star {
+		color: var(--amber);
+		font-size: 0.7rem;
+		line-height: 1;
 	}
 
 	.presets {
@@ -378,13 +684,49 @@
 	.chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
-		padding: 7px 10px 7px 12px;
+		gap: 7px;
+		padding: 7px 10px 7px 9px;
 		background: var(--bg-tertiary);
 		border: 1px solid var(--border-hover);
 		border-radius: 8px;
 		font-size: 0.8rem;
 		color: var(--text-primary);
+		transition:
+			border-color 0.15s ease,
+			background 0.15s ease;
+	}
+
+	.chip.essential {
+		border-color: color-mix(in srgb, var(--amber) 45%, var(--border-hover));
+		background: color-mix(in srgb, var(--amber) 8%, var(--bg-tertiary));
+	}
+
+	.chip-star {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: none;
+		border: none;
+		padding: 0;
+		color: var(--text-muted);
+		cursor: pointer;
+		line-height: 1;
+		opacity: 0.65;
+		transition:
+			color 0.15s ease,
+			opacity 0.15s ease,
+			transform 0.15s ease;
+	}
+
+	.chip-star:hover {
+		color: var(--amber);
+		opacity: 1;
+		transform: scale(1.1);
+	}
+
+	.chip-star.active {
+		color: var(--amber);
+		opacity: 1;
 	}
 
 	.chip-dot {
@@ -413,6 +755,19 @@
 	.chips-empty {
 		font-size: 0.8rem;
 		color: var(--text-muted);
+	}
+
+	.chips-reset {
+		background: none;
+		border: none;
+		padding: 0;
+		margin-left: 6px;
+		color: var(--accent);
+		font-family: inherit;
+		font-size: inherit;
+		cursor: pointer;
+		text-decoration: underline;
+		text-underline-offset: 2px;
 	}
 
 	.add-pkg {

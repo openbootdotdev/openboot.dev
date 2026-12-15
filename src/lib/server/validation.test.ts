@@ -464,4 +464,23 @@ describe('validatePackages', () => {
 		expect(result.valid).toBe(false);
 		expect(result.error).toContain('description');
 	});
+
+	it('should accept boolean essential flag', () => {
+		const packages = [
+			{ name: 'git', type: 'formula', essential: true },
+			{ name: 'docker', type: 'cask', essential: false }
+		];
+		const result = validatePackages(packages);
+
+		expect(result.valid).toBe(true);
+		expect(result.error).toBeUndefined();
+	});
+
+	it('should reject non-boolean essential flag', () => {
+		for (const invalid of ['true', 1, null, {}]) {
+			const result = validatePackages([{ name: 'git', type: 'formula', essential: invalid }]);
+			expect(result.valid).toBe(false);
+			expect(result.error).toContain('essential');
+		}
+	});
 });

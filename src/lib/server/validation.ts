@@ -136,6 +136,7 @@ interface Package {
 	name: string;
 	type: string;
 	desc?: string;
+	essential?: boolean;
 }
 
 /** Validates packages array: prevents shell injection in package names.
@@ -165,7 +166,7 @@ export function validatePackages(packages: unknown): ValidationResult {
 			return { valid: false, error: `Package at index ${i} must be an object` };
 		}
 
-		const { name, type, desc } = pkg as Package;
+		const { name, type, desc, essential } = pkg as Package;
 
 		if (!name || typeof name !== 'string') {
 			return { valid: false, error: `Package at index ${i} must have a string name` };
@@ -197,6 +198,13 @@ export function validatePackages(packages: unknown): ValidationResult {
 			return {
 				valid: false,
 				error: `Package description at index ${i} must be a string (max 500 chars)`
+			};
+		}
+
+		if (essential !== undefined && typeof essential !== 'boolean') {
+			return {
+				valid: false,
+				error: `Package essential flag at index ${i} must be a boolean`
 			};
 		}
 	}
