@@ -74,9 +74,10 @@ export const GET: RequestHandler = async ({ platform, params, request }) => {
 
 	const rawPackages: PackageInput[] = JSON.parse(config.packages || '[]');
 	const groups = resolvePackages(normalizePackages(rawPackages, snapshotPackages));
-	const withDescription = (pkg: { name: string; desc?: string }) => ({
+	const withDescription = (pkg: { name: string; desc?: string; essential?: boolean }) => ({
 		name: pkg.name,
-		desc: pkg.desc || getPackageDescription(pkg.name)
+		desc: pkg.desc || getPackageDescription(pkg.name),
+		...(pkg.essential ? { essential: true } : {})
 	});
 	const formulae = groups.formulae.map(withDescription);
 	const casks = groups.casks.map(withDescription);

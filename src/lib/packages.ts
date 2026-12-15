@@ -4,9 +4,10 @@ export interface ConfigPackage {
 	name: string;
 	type: PackageType;
 	desc?: string;
+	essential?: boolean;
 }
 
-export type PackageInput = string | { name: string; type?: string; desc?: string };
+export type PackageInput = string | { name: string; type?: string; desc?: string; essential?: boolean };
 
 export interface SnapshotPackages {
 	casks?: string[];
@@ -67,13 +68,34 @@ export function normalizePackages(
 		const key = `${type}:${pkg.name}`;
 		if (legacyPackageKeys.has(key)) continue;
 		const previous = normalized.get(key);
+		const essential = type !== 'tap' && Boolean(previous?.essential || pkg.essential);
 		normalized.set(key, {
 			name: pkg.name,
 			type,
-			...(previous?.desc || pkg.desc ? { desc: pkg.desc || previous?.desc } : {})
+			...(previous?.desc || pkg.desc ? { desc: pkg.desc || previous?.desc } : {}),
+			...(essential ? { essential: true } : {})
 		});
 	}
 	return [...normalized.values()];
+}
+
+/** Retain essential flags from a previous package list when a snapshot update refreshes packages. */
+export function preserveEssentialFlags(
+	packages: readonly ConfigPackage[],
+	existingPackages: readonly PackageInput[],
+	existingSnapshot?: SnapshotPackages
+): ConfigPackage[] {
+	const essentialKeys = new Set(
+		normalizePackages(existingPackages, existingSnapshot)
+			.filter((pkg) => pkg.type !== 'tap' && pkg.essential)
+			.map((pkg) => `${pkg.type}:${pkg.name}`)
+	);
+	if (essentialKeys.size === 0) return [...packages];
+	return packages.map((pkg) =>
+		pkg.type !== 'tap' && !pkg.essential && essentialKeys.has(`${pkg.type}:${pkg.name}`)
+			? { ...pkg, essential: true }
+			: pkg
+	);
 }
 
 /** Keep snapshot sources aligned with an explicit package selection on save. */

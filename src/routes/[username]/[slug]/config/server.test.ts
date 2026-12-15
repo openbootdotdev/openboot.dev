@@ -388,6 +388,39 @@ describe('data parsing', () => {
 		expect(json.npm).toEqual([]);
 		expect(json.taps).toEqual([]);
 	});
+
+	it('emits essential=true on starred packages and omits it on optional packages', async () => {
+		await seedPublic({
+			...mockPublicConfig,
+			packages: JSON.stringify([
+				{ name: 'git', type: 'formula', desc: 'Version control', essential: true },
+				{ name: 'jq', type: 'formula', desc: 'JSON processor', essential: false },
+				{ name: 'visual-studio-code', type: 'cask', desc: 'Editor', essential: true },
+				{ name: 'slack', type: 'cask', desc: 'Chat' },
+				{ name: 'typescript', type: 'npm', desc: 'TypeScript', essential: true },
+				{ name: 'prettier', type: 'npm', desc: 'Formatter' }
+			])
+		});
+
+		const json = (await (await callPublic()).json()) as {
+			packages: { name: string; desc: string; essential?: boolean }[];
+			casks: { name: string; desc: string; essential?: boolean }[];
+			npm: { name: string; desc: string; essential?: boolean }[];
+		};
+
+		expect(json.packages).toEqual([
+			{ name: 'git', desc: 'Version control', essential: true },
+			{ name: 'jq', desc: 'JSON processor' }
+		]);
+		expect(json.casks).toEqual([
+			{ name: 'visual-studio-code', desc: 'Editor', essential: true },
+			{ name: 'slack', desc: 'Chat' }
+		]);
+		expect(json.npm).toEqual([
+			{ name: 'typescript', desc: 'TypeScript', essential: true },
+			{ name: 'prettier', desc: 'Formatter' }
+		]);
+	});
 });
 
 describe('error handling', () => {

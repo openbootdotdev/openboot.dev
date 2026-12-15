@@ -138,6 +138,18 @@
 	const configNpm = $derived(packageGroups.npm);
 	const configTaps = $derived(packageGroups.taps);
 
+	const totalSoftwareCount = $derived(configCli.length + configApps.length + configNpm.length);
+	const essentialCount = $derived(
+		configCli.filter((p) => p.essential).length +
+			configApps.filter((p) => p.essential).length +
+			configNpm.filter((p) => p.essential).length
+	);
+	let packageFilter = $state<'all' | 'essential'>('all');
+	const activeFilter = $derived(essentialCount > 0 ? packageFilter : 'all');
+	const visibleCli = $derived(activeFilter === 'essential' ? configCli.filter((p) => p.essential) : configCli);
+	const visibleApps = $derived(activeFilter === 'essential' ? configApps.filter((p) => p.essential) : configApps);
+	const visibleNpm = $derived(activeFilter === 'essential' ? configNpm.filter((p) => p.essential) : configNpm);
+
 	// Package "fingerprint" — tall bars colored by type, behind the hero.
 	const fpCounts = $derived({
 		cli: configCli.length,
@@ -310,26 +322,60 @@
 							>
 						</div>
 					{/if}
+					{#if essentialCount > 0}
+						<div class="kv">
+							<span class="k">Essential</span>
+							<span class="v"
+								><span class="star-inline" aria-hidden="true">★</span> {essentialCount} of {totalSoftwareCount}</span
+							>
+						</div>
+					{/if}
 					<div class="kv"><span class="k">macOS prefs</span><span class="v">{macosPrefs.length} applied</span></div>
 				</div>
 			</div>
 		</div>
 
 		<div class="sections">
-			{#if configCli.length > 0}
+			{#if essentialCount > 0}
+				<div class="pkg-filter-bar" role="group" aria-label="Filter packages">
+					<button
+						type="button"
+						class="pkg-filter-pill"
+						class:active={activeFilter === 'all'}
+						aria-pressed={activeFilter === 'all'}
+						onclick={() => (packageFilter = 'all')}
+					>
+						All <span class="pill-count">{totalSoftwareCount}</span>
+					</button>
+					<button
+						type="button"
+						class="pkg-filter-pill"
+						class:active={activeFilter === 'essential'}
+						aria-pressed={activeFilter === 'essential'}
+						onclick={() => (packageFilter = 'essential')}
+					>
+						<span class="star-inline" aria-hidden="true">★</span> Essential
+						<span class="pill-count">{essentialCount}</span>
+					</button>
+				</div>
+			{/if}
+
+			{#if visibleCli.length > 0}
 				<section class="pkg-section">
 					<h3 class="pkg-head">
 						<span class="swatch" style="background:var(--accent);"></span>Formulae
-						<span class="count">{configCli.length}</span>
+						<span class="count">{visibleCli.length}</span>
 					</h3>
 					<div class="pkg-grid">
-						{#each configCli as p (p.name)}
+						{#each visibleCli as p (p.name)}
 							<a
 								class="pkg-card"
+								class:essential={Boolean(p.essential)}
 								href={getPackageUrl(p.name, 'formula')}
 								target="_blank"
 								rel="external noopener noreferrer"
 							>
+								{#if p.essential}<span class="pkg-star" title="Essential package" aria-label="Essential">★</span>{/if}
 								<span class="pkg-name accent">{displayName(p.name)}</span>
 								{#if packageDescriptions[p.name]}<span class="pkg-desc">{packageDescriptions[p.name]}</span>{/if}
 							</a>
@@ -338,20 +384,22 @@
 				</section>
 			{/if}
 
-			{#if configApps.length > 0}
+			{#if visibleApps.length > 0}
 				<section class="pkg-section">
 					<h3 class="pkg-head">
 						<span class="swatch" style="background:var(--amber);"></span>Casks
-						<span class="count">{configApps.length}</span>
+						<span class="count">{visibleApps.length}</span>
 					</h3>
 					<div class="pkg-grid">
-						{#each configApps as p (p.name)}
+						{#each visibleApps as p (p.name)}
 							<a
 								class="pkg-card"
+								class:essential={Boolean(p.essential)}
 								href={getPackageUrl(p.name, 'cask')}
 								target="_blank"
 								rel="external noopener noreferrer"
 							>
+								{#if p.essential}<span class="pkg-star" title="Essential package" aria-label="Essential">★</span>{/if}
 								<span class="pkg-name amber">{displayName(p.name)}</span>
 								{#if packageDescriptions[p.name]}<span class="pkg-desc">{packageDescriptions[p.name]}</span>{/if}
 							</a>
@@ -360,16 +408,22 @@
 				</section>
 			{/if}
 
-			{#if configNpm.length > 0}
+			{#if visibleNpm.length > 0}
 				<section class="pkg-section">
 					<h3 class="pkg-head">
 						<span class="swatch" style="background:#7aa2e3;"></span>NPM globals
-						<span class="count">{configNpm.length}</span>
+						<span class="count">{visibleNpm.length}</span>
 					</h3>
 					<div class="chips">
-						{#each configNpm as p (p.name)}
-							<a class="chip npm" href={getPackageUrl(p.name, 'npm')} target="_blank" rel="external noopener noreferrer"
-								>{p.name}</a
+						{#each visibleNpm as p (p.name)}
+							<a
+								class="chip npm"
+								class:essential={Boolean(p.essential)}
+								href={getPackageUrl(p.name, 'npm')}
+								target="_blank"
+								rel="external noopener noreferrer"
+								>{#if p.essential}<span class="pkg-star" title="Essential package" aria-label="Essential">★</span
+									>{/if}{p.name}</a
 							>
 						{/each}
 					</div>
@@ -826,6 +880,55 @@
 		padding-bottom: 60px;
 	}
 
+	.star-inline,
+	.pkg-star {
+		color: var(--amber);
+		flex-shrink: 0;
+		font-size: 0.78rem;
+		line-height: 1;
+	}
+
+	.pkg-filter-bar {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: 22px;
+	}
+
+	.pkg-filter-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 6px 12px;
+		background: var(--bg-secondary);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		font-family: inherit;
+		font-size: 0.78rem;
+		color: var(--text-secondary);
+		cursor: pointer;
+		transition:
+			border-color 0.15s ease,
+			color 0.15s ease,
+			background 0.15s ease;
+	}
+
+	.pkg-filter-pill:hover {
+		border-color: var(--border-hover);
+		color: var(--text-primary);
+	}
+
+	.pkg-filter-pill.active {
+		background: var(--bg-tertiary);
+		border-color: var(--accent);
+		color: var(--text-primary);
+	}
+
+	.pill-count {
+		color: var(--text-muted);
+		font-variant-numeric: tabular-nums;
+	}
+
 	.pkg-section {
 		margin-top: 30px;
 	}
@@ -858,12 +961,16 @@
 	.pkg-card {
 		display: flex;
 		align-items: baseline;
-		gap: 10px;
+		gap: 8px;
 		background: var(--bg-secondary);
 		border: 1px solid var(--border);
 		border-radius: 9px;
 		padding: 11px 13px;
 		transition: border-color 0.15s ease;
+	}
+
+	.pkg-card.essential {
+		border-color: color-mix(in srgb, var(--amber) 40%, var(--border));
 	}
 
 	.pkg-card:hover {
@@ -899,6 +1006,9 @@
 	}
 
 	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
 		background: var(--bg-secondary);
 		border: 1px solid var(--border);
 		border-radius: 8px;
@@ -906,6 +1016,10 @@
 		font-size: 0.82rem;
 		color: var(--text-secondary);
 		transition: border-color 0.15s ease;
+	}
+
+	.chip.essential {
+		border-color: color-mix(in srgb, var(--amber) 40%, var(--border));
 	}
 
 	.chip.npm {
