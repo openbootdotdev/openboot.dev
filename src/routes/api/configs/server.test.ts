@@ -222,7 +222,7 @@ describe('POST /api/configs', () => {
 	});
 
 	it('rejects reserved alias names', async () => {
-		const reserved = ['api', 'install', 'dashboard', 'login', 'docs', 'cli-auth', 'explore'];
+		const reserved = ['api', 'install', 'dashboard', 'login', 'docs', 'cli-auth', 'explore', 'ai-coding-setup'];
 		for (const alias of reserved) {
 			await resetDb(db);
 			await seed(db, { users: [userRow()], api_tokens: [mockApiToken] });
