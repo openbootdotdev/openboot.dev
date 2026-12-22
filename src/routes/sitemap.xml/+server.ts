@@ -7,6 +7,7 @@ const SITE_URL = 'https://openboot.dev';
 export const GET: RequestHandler = async ({ platform }) => {
 	const staticPages = [
 		{ path: '/', priority: '1.0', changefreq: 'weekly' },
+		{ path: '/ai-coding-setup', priority: '0.9', changefreq: 'weekly' },
 		{ path: '/explore', priority: '0.9', changefreq: 'daily' },
 		{ path: '/docs/what-is-openboot', priority: '0.9', changefreq: 'weekly' }
 	];

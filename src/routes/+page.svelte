@@ -137,6 +137,9 @@
 							>Read the Quick Start guide</a
 						>
 					</p>
+					<a class="ai-link enter" href={resolve('/ai-coding-setup')}>
+						<span aria-hidden="true">✦</span> AI Coding Setup <span aria-hidden="true">→</span>
+					</a>
 				</div>
 
 				<div class="hero-visual">
@@ -410,6 +413,22 @@
 		color: var(--accent);
 		text-decoration: underline;
 		text-underline-offset: 3px;
+	}
+
+	.ai-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		margin-top: 20px;
+		font-size: 0.84rem;
+		font-weight: 500;
+		color: var(--accent);
+	}
+
+	.ai-link:hover {
+		color: var(--accent-hover);
+		text-decoration: underline;
+		text-underline-offset: 4px;
 	}
 
 	/* ---------- terminal ---------- */

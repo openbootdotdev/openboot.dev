@@ -257,6 +257,13 @@ export const PACKAGE_METADATA: Record<string, PackageMetadata> = {
 		category: 'development',
 		type: 'database'
 	},
+	supabase: {
+		name: 'supabase',
+		description: 'Supabase CLI for local development',
+		category: 'development',
+		type: 'cli',
+		installer: 'formula'
+	},
 	postgresql: {
 		name: 'postgresql',
 		description: 'Advanced open-source relational database',
@@ -693,6 +700,34 @@ export const PACKAGE_METADATA: Record<string, PackageMetadata> = {
 	},
 
 	// AI Coding Tools
+	opencode: {
+		name: 'opencode',
+		description: 'OpenCode terminal coding agent',
+		category: 'development',
+		type: 'cli',
+		installer: 'formula'
+	},
+	'antigravity-cli': {
+		name: 'antigravity-cli',
+		description: 'Terminal interface for Google Antigravity agents',
+		category: 'development',
+		type: 'cli',
+		installer: 'cask'
+	},
+	'grok-build-app': {
+		name: 'grok-build-app',
+		description: 'Grok Build (Cursor) code editor',
+		category: 'development',
+		type: 'gui',
+		installer: 'cask'
+	},
+	chatgpt: {
+		name: 'chatgpt',
+		description: 'ChatGPT desktop app for macOS',
+		category: 'development',
+		type: 'gui',
+		installer: 'cask'
+	},
 	codex: {
 		name: 'codex',
 		description: "OpenAI's coding agent that runs in your terminal",

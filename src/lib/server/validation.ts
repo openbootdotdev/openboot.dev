@@ -4,7 +4,16 @@ interface ValidationResult {
 }
 
 /** Reserved aliases that conflict with top-level routes. Used by both hooks.server.ts and config creation. */
-export const RESERVED_ALIASES = ['api', 'install', 'dashboard', 'login', 'docs', 'cli-auth', 'explore'] as const;
+export const RESERVED_ALIASES = [
+	'api',
+	'install',
+	'dashboard',
+	'login',
+	'docs',
+	'cli-auth',
+	'explore',
+	'ai-coding-setup'
+] as const;
 
 /** Validates custom script: max 10k chars, no null bytes. Base64-encoded at generation time to prevent shell injection. */
 export function validateCustomScript(script: string | null | undefined): ValidationResult {
