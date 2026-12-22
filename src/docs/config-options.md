@@ -198,6 +198,7 @@ These are the system settings that OpenBoot can configure. Only these are captur
 | Show recent apps | Show recently used apps in a separate Dock section | off |
 | Icon size | Dock icon size in pixels | 48 |
 | Minimize animation | Visual effect when minimizing windows (scale or genie) | scale |
+| Minimize windows into application icon | Snapshots preserve an explicit on or off value. Include this setting in the dashboard to enable it. | Unchanged |
 
 ### Screenshots
 
