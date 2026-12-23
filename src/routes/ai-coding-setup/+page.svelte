@@ -142,6 +142,15 @@
 						? 'Preview the plan without installing packages.'
 						: 'Review your picks in Terminal before installing.'}
 				</p>
+				{#if ids.includes('codex') || ids.includes('chatgpt')}
+					<p class="hint">
+						On an Intel Mac? OpenAI is ending official support for Codex CLI and the ChatGPT desktop app on January 15,
+						2027. Existing installations are not scheduled to be disabled.
+						<a href="https://help.openai.com/en/articles/20001756-end-of-intel-mac-support-for-chatgpt-and-codex"
+							>Learn more</a
+						>.
+					</p>
+				{/if}
 				<button class="primary" disabled={!command} onclick={() => copy(command)}>
 					<svg viewBox="0 0 24 24" aria-hidden="true"
 						><rect x="8" y="8" width="13" height="13" rx="2" /><path
